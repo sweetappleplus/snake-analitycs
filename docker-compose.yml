@@ -1,0 +1,32 @@
+version: "3.7"
+
+services:
+  postgres:
+    image: postgres:13.2
+    networks:
+      - postgres
+    restart: always
+
+  pgadmin:
+    image: dpage/pgadmin4
+    depends_on:
+      - postgres
+    networks:
+      - postgres
+    restart: always
+
+  nodejs:
+    build: docker/nodejs
+    container_name: nimbus-analytics-backend_nodejs
+    networks:
+      - postgres
+    volumes:
+      - .:/var/www/app
+    restart: always
+    stdin_open: true
+    tty: true
+
+networks:
+  postgres:
+    driver: bridge
+    

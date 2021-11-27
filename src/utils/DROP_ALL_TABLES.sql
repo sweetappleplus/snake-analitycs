@@ -1,0 +1,34 @@
+DROP TABLE "startBlock";
+DROP TABLE "p2p";
+DROP TABLE "softStaking";
+DROP TABLE "hardStaking";
+DROP TABLE "liquidityPositionSnapshot";
+DROP TABLE "liquidityPosition";
+DROP TABLE "nimbusDayData";
+DROP TABLE "swap";
+DROP TABLE "lend";
+DROP TABLE "nimbusFactory";
+DROP TABLE "token";
+DROP TABLE "pair";
+DROP TABLE "pool";
+DROP TABLE "burn";
+DROP TABLE "mint";
+DROP TABLE "burnEvent";
+DROP TABLE "mintEvent";
+DROP TABLE "pairDayData";
+DROP TABLE "pairHourData";
+DROP TABLE "tokenDayData";
+DROP TABLE "user";
+DROP TABLE "borrow";
+DROP TABLE "bundle";
+DROP TABLE "transferEvent";
+DROP TABLE "lpStaking";
+DROP TABLE "syncEvent";
+DROP TABLE "approvalEvent";
+DROP TABLE "swapEvent";
+DROP TABLE "transaction";
+
+
+DROP TABLE "agregated" CASCADE;
+DROP TABLE "method" CASCADE;
+DROP TABLE "chain" CASCADE;

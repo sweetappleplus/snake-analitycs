@@ -1,0 +1,27 @@
+version: "3.7"
+
+services:
+  postgres:
+    environment:
+      POSTGRES_USER: 'postgres'
+      POSTGRES_PASSWORD: 'F8UIUuU2I742LFC70ZAV6J8w3N2q63FMX4Q4727'
+    volumes:
+      - ./.docker/postgresql:/var/lib/postgresql/data
+
+  pgadmin:
+    environment:
+      PGADMIN_DEFAULT_EMAIL: pgadmin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "127.0.0.1:5050:80"
+
+  nodejs:
+    environment:
+      POSTGRES_HOST: 'postgres'
+      POSTGRES_USER: 'postgres'
+      POSTGRES_PASSWORD: 'F8UIUuU2I742LFC70ZAV6J8w3N2q63FMX4Q4727'
+      POSTGRES_DB: 'postgres'
+      ETH_TEST: 'https://ropsten.infura.io/v3/a1080679836046bda264f40f7aa71ad8'
+      ETH_MAIN: 'https://ropsten.infura.io/v3/a1080679836046bda264f40f7aa71ad8'
+    ports:
+      - "127.0.0.1:5000:5000"
