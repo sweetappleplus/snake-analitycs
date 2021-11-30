@@ -30,7 +30,7 @@ export const Contracts = [
     NFT_MANAGER_CONTRACT,
     contractTitle: `${NFT_MANAGER.title}_TEST`,
     event: 'allEvents',
-    startBlock: 14466363
+    startBlock: 14561561
   },
   // {
   //   BSC_TEST,
