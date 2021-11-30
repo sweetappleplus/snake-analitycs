@@ -1,12 +1,12 @@
 //@ts-nocheck
-import db from "../database/models"
-import {
-
-} from "../utils/formatedData"
+import db from '../database/models'
+import { formattedArtifactData } from '../utils/formatedData'
+import { isArtifactEvents } from '../constants/artifacts'
+import { artifactHandler } from '../utils/handleArtifact'
 
 const getStartBlock = async (startContract: string, contractTitle: string) => {
   let startBlock = await db.StartBlock.findOne({
-    where: { contract: contractTitle },
+    where: { contract: contractTitle }
   })
 
   if (startBlock === null) {
@@ -23,36 +23,38 @@ let count = 0
 
 const getSwapEventModel = (eventName) => {
   const events = {
-    'swap': 'SwapEvent',
+    swap: 'SwapEvent'
   }
   return events[eventName]
 }
 
-async function swapEventsProcesses(rawData: any) {
-  let events = formatedSwapData(rawData)
-
-  // await handleSwapEvents(events)
-  for (let key in events) {
-    if (events[key].length) {
-      const model = getSwapEventModel(key)
-
-      await db[model].bulkCreate(events[key], { ignoreDuplicates: true })
-    }
+async function artifactEventProcesses(rawData: any) {
+  let chainId = 56
+  const checkArtifactsEvent = rawData.filter(event => {
+      const eventnName = event.event
+      chainId = event.chainId
+      return isArtifactEvents(eventnName)
+  })
+  let events = formattedArtifactData(checkArtifactsEvent)
+  if (events.length) {
+    await artifactHandler(events, chainId)
   }
-  return false
+  return events
 }
 
 function formattedData(methodId: number) {
-    const formattedDataByMethod = {
-    }
-    return formattedDataByMethod[methodId]
+  const formattedDataByMethod = {
+    1: artifactEventProcesses,
+  }
+  return formattedDataByMethod[methodId]
 }
 
 function getModelName(methodId: number): string {
-    const modelsNames = {
-        1: "SwapEvent", // custom handler
-    }
-    return modelsNames[methodId]
+  const modelsNames = {
+    1: 'ArtifactEvent'
+  }
+
+  return modelsNames[methodId]
 }
 
 const checkEvents = async (network, chainId, methodId, contract, event, fromBlock, toBlock) => {
@@ -82,14 +84,12 @@ const checkEvents = async (network, chainId, methodId, contract, event, fromBloc
     console.log(count)
     if (count > 15) {
       count = 0
-      throw new Error("Too many failed getEvents")
+      throw new Error('Too many failed getEvents')
     } else {
       return await checkEvents(network, chainId, methodId, contract, event, fromBlock, toBlock)
     }
   }
 }
-
-
 
 export const checkContractEvents = async (
   network,
@@ -100,29 +100,30 @@ export const checkContractEvents = async (
   event,
   startContract
 ) => {
-    const latestBlock = await network.eth.getBlockNumber()
-    console.log("latestBlock", latestBlock, "for contract", contractTitle)
-    let result = []
-    startFromBlock = await getStartBlock(startContract, contractTitle)
-    console.log(startFromBlock, "-------- startBlock for contract", contractTitle)
+  const latestBlock = await network.eth.getBlockNumber()
+  console.log('latestBlock', latestBlock, 'for contract', contractTitle)
+  let result = []
+  startFromBlock = await getStartBlock(startContract, contractTitle)
+  console.log(startFromBlock, '-------- startBlock for contract', contractTitle)
 
-    for (let idx = startFromBlock; idx < latestBlock; idx += 5000) {
-        const temp = await checkEvents(network, chainId, methodId, contract, event, idx, idx + 5000)
-        if (temp.length !== 0) {
-            let formattedFunc = formattedData(methodId)
+  for (let idx = startFromBlock; idx < latestBlock; idx += 5000) {
+    const events = await checkEvents(network, chainId, methodId, contract, event, idx, idx + 5000)
 
-            let eventData = await formattedFunc(temp)
+    // console.log(checkArtifactsEvent)
 
-            if (eventData) {
-              await db[getModelName(methodId)].bulkCreate(eventData, {ignoreDuplicates: true})
-            }
-        }
-        await db.StartBlock.update({blockNumber: idx + 1}, {where: {contract: contractTitle}})
-        console.log(idx, contractTitle)
+    if (events.length !== 0) {
+      let formattedFunc = formattedData(methodId)
+      let eventData = await formattedFunc(events, chainId)
+      if (eventData) {
+        await db[getModelName(methodId)].bulkCreate(eventData, {ignoreDuplicates: true})
+      }
     }
+    await db.StartBlock.update({ blockNumber: idx + 1 }, { where: { contract: contractTitle } })
+    console.log(idx, contractTitle)
+  }
 
-    await db.StartBlock.update({blockNumber: latestBlock + 1}, {where: {contract: contractTitle}})
-    return result
+  await db.StartBlock.update({ blockNumber: latestBlock + 1 }, { where: { contract: contractTitle } })
+  return result
 }
 
 // 8141568

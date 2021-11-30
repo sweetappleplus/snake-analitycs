@@ -1,25 +1,19 @@
 //@ts-nocheck
-import cron from "node-cron"
-import {
+import cron from 'node-cron'
+import { writeContracts } from './processData'
 
-    writeContracts
-} from "../services/saveData"
-import getTokensAmount from "../methods/mk3.0/referals/getTokenAmount";
-import {writeAnalitycs} from '../services/SwapDB'
-const contractMethodIds = [
-  // some
-] // order contract methods
+const contractMethodIds = [1] // order contract methods
 
 export const run = async () => {
-
   for (const methodId of contractMethodIds) {
     await writeContracts(methodId)
   }
 }
 
 export const Cron = () => {
+  const defaultCronExpression = "*/15 * * * *"
   run()
-  // cron.schedule("* */12 * * *", () => {
-  //   run()
-  // })
+  cron.schedule(process.env.CRON || defaultCronExpression, () => {
+    run()
+  })
 }

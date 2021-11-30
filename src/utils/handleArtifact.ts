@@ -1,0 +1,156 @@
+// @ts-nocheck
+import db from "../database/models"
+import { isHandledArtifactEvents } from '../constants/artifacts'
+import { networks } from '../constants/networks'
+import Web3 from 'web3'
+import { contracts } from '../constants/contracts'
+
+function randomInteger(min, max) {
+  // случайное число от min до (max+1)
+  let rand = min + Math.random() * (max + 1 - min);
+  return Math.floor(rand);
+}
+
+const handleMysteryBoxArtifactEvent = async (event) => {
+    const rangeValue = randomInteger(1, 1000)
+    let prizeAmount = 0
+    const { snakeId, owner, contract, applyingTime } = event
+    if (rangeValue < 501) {
+        prizeAmount = randomInteger(1, 18)
+    } else if (rangeValue > 500 && rangeValue < 751) {
+        prizeAmount = randomInteger(19, 25)
+    } else if (rangeValue > 750 && rangeValue < 951) {
+        prizeAmount = randomInteger(26, 35)
+    } else if (rangeValue > 950 && rangeValue < 971) {
+        prizeAmount = randomInteger(36, 50)
+    } else if (rangeValue > 970 && rangeValue < 981) {
+        prizeAmount = randomInteger(51, 100)
+    } else if (rangeValue > 980 && rangeValue < 997) {
+        prizeAmount = randomInteger(101, 2000)
+    } else {
+        prizeAmount = randomInteger(2001, 10000)
+    }
+    const mysteryBoxId = `${snakeId}-${applyingTime}`
+    const mysteryBoxArtifact = await db.MysteryBoxArtifact.findByPk(mysteryBoxId)
+
+    if (mysteryBoxArtifact) return
+    try {
+        const result = await contract.methods.updateGameBalance(parseInt(snakeId), prizeAmount, 1)
+        .send({
+            from: owner,
+            gas: 22200,
+            gasPrice: 15000000000
+        })
+
+        if (result) {
+            const newMysteryBoxArtifact = {
+                snakeId,
+                prizeAmount,
+                applyingTime,
+                id: mysteryBoxId,
+                chainId: event.chainId,
+                timestamp: event.timestamp,
+                blockNumber: event.blockNumber
+            }
+            await db.MysteryBoxArtifact.create(newMysteryBoxArtifact)
+        }
+    } catch (error) {
+        console.log('error:', error)
+    }
+}
+
+const handleBombArtifactEvent = async (event) => {
+    const { snakeId, owner, contract, applyingTime } = event
+    const rangeVariant = randomInteger(1, 10)
+    let isDestroyed = false
+    const bombId = `${snakeId}-${applyingTime}`
+    const bombArtifact = await db.BombArtifact.findByPk(bombId)
+
+    if (bombArtifact) return
+    const snakeStats = await contract.methods.getSnakeStats(snakeId).call()
+    const { StakeAmount } = snakeStats
+
+    const newBombArtifact = {
+        snakeId,
+        id: bombId,
+        applyingTime,
+        chainId: event.chainId,
+        timestamp: event.timestamp,
+        stakeAmount: StakeAmount,
+        blockNumber: event.blockNumber,
+    }
+    try {
+        if (rangeVariant < 5) {
+        const result = await contract.methods.updateStakeAmount(snakeId, StakeAmount, true, 3)
+            .send({
+                from: owner,
+                gas: 22200,
+                gasPrice: 15000000000
+            })
+            if (result) {
+                newBombArtifact.isDestroyed = false
+                await db.BombArtifact.create(newBombArtifact)
+            }
+        } else if (rangeVariant === 5) {
+            const newStakeAmount = (+StakeAmount * 1.7).toString()
+            const result = await contract.methods.updateStakeAmount(snakeId, newStakeAmount, true, 3)
+                .send({
+                    from: owner,
+                    gas: 22200,
+                    gasPrice: 15000000000
+                })
+            if (result) {
+                newBombArtifact.isDestroyed = false
+                newBombArtifact.stakeAmount = newStakeAmount
+                await db.BombArtifact.create(newBombArtifact)
+            }
+        } else {
+            const result = await contract.methods.updateStakeAmount(snakeId, '0', false, 3)
+            .send({
+                from: owner,
+                gas: 22200,
+                gasPrice: 15000000000
+            })
+            if (result) {
+                newBombArtifact.isDestroyed = true
+                newBombArtifact.stakeAmount = '0'
+                await db.BombArtifact.create(newBombArtifact)
+            }
+        }
+    } catch (error) {
+        console.log('tx Error: ', error)
+    }
+}
+const getHandler = (eventName) => {
+    const handlers = {
+        'ApplyMysteryBoxArtifact': handleMysteryBoxArtifactEvent,
+        'ApplyBombArtifact': handleBombArtifactEvent
+    }
+
+    return handlers[eventName]
+}
+
+export const artifactHandler = async (events, chainId) => {
+
+    const network = chainId === 56 ? networks.bsc_main : networks.bsc_test
+    const web3 = new Web3(network)
+    const { NFT_MANAGER } = contracts
+    const contract = new web3.eth.Contract(NFT_MANAGER.abi[97], NFT_MANAGER.address[97])
+    const privateKey = process.env.OWNER_PRIVATE_KEY
+    const account = web3.eth.accounts.privateKeyToAccount('0x' + privateKey)
+
+    web3.eth.accounts.wallet.add(account)
+    web3.eth.defaultAccount = account.address
+
+    for (let event of events) {
+        const eventName = event.event
+
+        if (isHandledArtifactEvents(eventName)) {
+            const eventHandler = getHandler(eventName)
+
+            event.owner = account.address
+            event.contract = contract
+            await eventHandler(event, web3)
+        }
+    }
+}

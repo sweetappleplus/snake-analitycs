@@ -1,0 +1,59 @@
+// @ts-ignore
+import { abiP2P, abiSnakeNFT, abiNFTManager, abiSnakeEggNFT, abiStackingPool, abiSnakeEggsShop } from './abis'
+// import abiSnakeNFT from './abis/snakesNFTABI.json'
+export const contracts = {
+  SNAKE_NFT: {
+    title: 'SNAKE_NFT',
+    address: {
+      97: '0xc07CDA9D15cE84457C8b5E9435C17143aef42aaA',
+    },
+    abi: {
+      97: abiSnakeNFT,
+    },
+  },
+  SNAKE_EGG_NFT: {
+    title: 'SNAKE_EGG_NFT',
+    address: {
+      97: '0x2fca1446a5d3E2cac11163B39b76E5A9823740C5',
+    },
+    abi: {
+      97: abiSnakeEggNFT
+    }
+  },
+  STACKING_POOL: {
+    title: 'STACKING_POOL',
+    address: {
+      97: '0xD1ecA03C9cC94800873D2A980c42A6893C1B91d6',
+    },
+    abi: {
+      97: abiStackingPool,
+    }
+  },
+  NFT_MANAGER: {
+    title: 'NFT_MANAGER',
+    address: {
+      97: process.env.MANAGER_CONTRACT || '0xEAA07f15716d38cC325a6577796f893317E94b32',
+    },
+    abi: {
+      97: abiNFTManager,
+    }
+  },
+  SNAKE_EGGS_SHOP: {
+    title: 'SNAKE_EGGS_SHOP',
+    address: {
+      97: '0xB99967C91eebB9000486dEE23345361F8c1E4647',
+    },
+    abi: {
+      97: abiSnakeEggsShop,
+    }
+  },
+  P2P: {
+    title: 'P2P',
+    address: {
+      97: '0xe43655390cEd85B09151F8c8f63539c2Afcf922F',
+    },
+    abi: {
+      97: abiP2P,
+    }
+  }
+}

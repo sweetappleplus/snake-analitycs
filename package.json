@@ -1,9 +1,9 @@
 {
-  "name": "nimbus-analytics-backend",
+  "name": "snake-analytics",
   "version": "1.0.0",
-  "private": false,
-  "repository": "https://github.com/nimbusplatformorg/nimbus-analytics-backend",
-  "author": "Stanislav Kazikin <kazikinstas@gmail.com>",
+  "private": true,
+  "repository": "https://github.com/vladislove1/snakeAnalitycs",
+  "author": "Vladyslav Mykhailiuk <goodt1me4851@gmail.com>",
   "main": "index.js",
   "license": "MIT",
   "dependencies": {
@@ -22,12 +22,14 @@
     "web3": "^1.5.2"
   },
   "scripts": {
+    "prettier-format": "prettier --config .prettierrc 'src/**/*.ts' --write",
+    "prettier-watch": "",
     "start": "node ./build/server.js",
     "start:prod": "yarn build && yarn run pm2:stop && yarn run pm2:start",
     "build": "tsc -p . && webpack --config webpack.config.js && ncp src/schema build/schema",
     "start:dev": "npm run build:dev",
     "build:dev": "nodemon  ./src/index.ts --exec ts-node ./src/index.ts -e ts,graphql",
-    "dev": "concurrently \" nodemon ./build/server.js \" \" webpack --watch --config webpack.config.js\" ",
+    "dev": "concurrently \" nodemon ./build/server.js \" \" webpack --watch --config webpack.config.js\" \" onchange 'src/**/*.ts' -- prettier --write {{changed}}\"",
     "lint": "eslint . --ext .ts",
     "pm2:start": "pm2 start ./build/server.js --log-date-format 'DD-MM HH:mm:ss.SSS' --name app --max-restarts 5",
     "pm2:stop": "pm2 delete -s app || :"

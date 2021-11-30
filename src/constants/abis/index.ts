@@ -1,0 +1,6 @@
+exports.abiSnakeNFT = require('./snakesNFTABI.json')
+exports.abiSnakeEggNFT = require('./snakeEggsNFTABI.json')
+exports.abiStackingPool = require('./stackingPoolABI.json')
+exports.abiNFTManager = require('./nftManagerABI.json')
+exports.abiSnakeEggsShop = require('./snakeEggsShopABI.json')
+exports.abiP2P = require('./snakeP2PABI.json')

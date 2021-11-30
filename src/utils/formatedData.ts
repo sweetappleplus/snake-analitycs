@@ -1,16 +1,22 @@
 // @ts-nocheck
-export const formatedStakeData = (res) => {
+import isArtifactEvents from '../constants/artifacts'
+
+export const formattedArtifactData = (res) => {
+
+  if (!res.length) return false
+  // console.log(checkArtifactsEvent)
   let formattedObject = res.map((e) => {
-    let newObj = {
+    return {
       blockNumber: e.blockNumber,
-      transactionHash: e.transactionHash,
       user: e.returnValues.user,
-      amount: e.returnValues.amount,
+      address: e.address,
+      transactionHash: e.transactionHash,
+      snakeId: e.returnValues.snakeId,
+      applyingTime: parseInt(e.returnValues.applyingTime),
       chainId: e.chainId,
-      methodId: e.methodId,
+      event: e.event,
       timestamp: e.timestamp,
     }
-    return newObj
   })
   return formattedObject
 }

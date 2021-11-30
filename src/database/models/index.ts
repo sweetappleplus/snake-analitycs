@@ -1,55 +1,89 @@
 // @ts-nocheck
-import { Sequelize } from "sequelize"
-import Chain from "./Chain"
-import StartBlock from "./StartBlock"
-import {Cron, run} from "../../services/cron"
-import {fillSystemTables} from "../../services/fillSystemTables"
+import { Sequelize } from 'sequelize'
+import Chain from './Chain'
+import StartBlock from './StartBlock'
+import ArtifactEvent from './ArtifactEvent'
+import MysteryBoxArtifact from './MysteryBoxArtifact'
+import BombArtifact from './BombArtifact'
+import { Cron, run } from '../../services/cron'
+import { fillSystemTables } from '../../services/fillSystemTables'
 
 let db: any = {}
 
 const sequelize = new Sequelize(
-  process.env.POSTGRES_DB || "snakeAnalitycs",
-  process.env.POSTGRES_USER || "goodt1me",
-  process.env.POSTGRES_PASSWORD || "PostgreSQL",
+  process.env.POSTGRES_DB || 'snakeAnalitycs',
+  process.env.POSTGRES_USER || 'goodt1me',
+  process.env.POSTGRES_PASSWORD || 'PostgreSQL',
   {
-    host: process.env.POSTGRES_HOST || "localhost",
-    port: 5432,
-    dialect: "postgres",
+    host: process.env.POSTGRES_HOST || 'localhost',
+    port: process.env.PORT_DB || 5432,
+    dialect: 'postgres',
+    dialectOptions: {
+      ssl: {
+        require: true,
+        rejectUnauthorized: false
+      }
+    },
     query: {
-      raw: true,
+      raw: true
     },
     define: {
-      freezeTableName: true,
+      freezeTableName: true
     },
     pool: {
       max: 20,
       min: 0,
       acquire: 180000,
-      idle: 10000,
-    },
+      idle: 10000
+    }
   }
 )
 
-Sequelize.postgres.DECIMAL.parse = function (value) { return parseFloat(value); }
+// const sequelize = new Sequelize(
+//   process.env.POSTGRES_DB || 'snakeAnalitycs',
+//   process.env.POSTGRES_USER || 'goodt1me',
+//   process.env.POSTGRES_PASSWORD || 'PostgreSQL',
+//   {
+//     host: process.env.POSTGRES_HOST || 'localhost',
+//     port: 5432,
+//     dialect: 'postgres',
+//     query: {
+//       raw: true
+//     },
+//     define: {
+//       freezeTableName: true
+//     },
+//     pool: {
+//       max: 20,
+//       min: 0,
+//       acquire: 180000,
+//       idle: 10000
+//     }
+//   }
+// )
 
-var models = [Chain]
+Sequelize.postgres.DECIMAL.parse = function (value) {
+  return parseFloat(value)
+}
+
+var models = [Chain, StartBlock, ArtifactEvent, MysteryBoxArtifact, BombArtifact]
 
 // Initialize models
 models.forEach((model) => {
-    const seqModel = model(sequelize)
-    db[seqModel.name] = seqModel
+  const seqModel = model(sequelize)
+  db[seqModel.name] = seqModel
 })
 
 // Apply associations
 Object.keys(db).forEach((key) => {
-    if ("associate" in db[key]) {
-        db[key].associate(db)
-    }
+  if ('associate' in db[key]) {
+    db[key].associate(db)
+  }
 })
 
 sequelize.sync().then(() => {
-    fillSystemTables()
-    // Cron()
+  fillSystemTables()
+  Cron()
 })
 
 db.sequelize = sequelize
