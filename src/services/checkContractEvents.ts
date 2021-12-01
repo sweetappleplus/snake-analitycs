@@ -102,7 +102,6 @@ export const checkContractEvents = async (
 ) => {
   const latestBlock = await network.eth.getBlockNumber()
   console.log('latestBlock', latestBlock, 'for contract', contractTitle)
-  let result = []
   startFromBlock = await getStartBlock(startContract, contractTitle)
   console.log(startFromBlock, '-------- startBlock for contract', contractTitle)
 
@@ -119,11 +118,9 @@ export const checkContractEvents = async (
       }
     }
     await db.StartBlock.update({ blockNumber: idx + 1 }, { where: { contract: contractTitle } })
-    console.log(idx, contractTitle)
+    console.log(`success from block ${idx} to ${latestBlock < idx + 5000 ? latestBlock : idx + 5000} for`, contractTitle)
   }
 
   await db.StartBlock.update({ blockNumber: latestBlock + 1 }, { where: { contract: contractTitle } })
-  return result
 }
 
-// 8141568
