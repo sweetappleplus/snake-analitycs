@@ -4,7 +4,6 @@ import { isHandledArtifactEvents } from '../constants/artifacts'
 import { networks } from '../constants/networks'
 import Web3 from 'web3'
 import { contracts } from '../constants/contracts'
-import e from "express"
 
 function randomInteger(min, max) {
   // случайное число от min до (max+1)
