@@ -135,7 +135,7 @@ export const artifactHandler = async (events, chainId) => {
     const network = chainId === 56 ? networks.bsc_main : networks.bsc_test
     const web3 = new Web3(network)
     const { NFT_MANAGER } = contracts
-    const contract = new web3.eth.Contract(NFT_MANAGER.abi[97], NFT_MANAGER.address[97])
+    const contract = new web3.eth.Contract(NFT_MANAGER.abi[chainId], NFT_MANAGER.address[chainId])
     const privateKey = process.env.OWNER_PRIVATE_KEY
     const account = web3.eth.accounts.privateKeyToAccount('0x' + privateKey)
 
