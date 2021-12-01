@@ -4,6 +4,7 @@ import { isHandledArtifactEvents } from '../constants/artifacts'
 import { networks } from '../constants/networks'
 import Web3 from 'web3'
 import { contracts } from '../constants/contracts'
+import e from "express"
 
 function randomInteger(min, max) {
   // случайное число от min до (max+1)
@@ -32,6 +33,7 @@ const handleMysteryBoxArtifactEvent = async (event) => {
     }
     const mysteryBoxId = `${snakeId}-${applyingTime}`
     const mysteryBoxArtifact = await db.MysteryBoxArtifact.findByPk(mysteryBoxId)
+    const pendingArtifact = await db.PendingArtifact.findByPk(`${mysteryBoxId}-${event.event}`)
 
     if (mysteryBoxArtifact) return
     try {
@@ -56,9 +58,26 @@ const handleMysteryBoxArtifactEvent = async (event) => {
                 blockNumber: event.blockNumber
             }
             await db.MysteryBoxArtifact.create(newMysteryBoxArtifact)
+            if (pendingArtifact) await db.PendingArtifact.destroy({ where: { id: pendingArtifact.id } })
         }
     } catch (error) {
-        console.log('error:', error)
+        console.log('tx Error: :', error)
+        const newPending = {
+            id: `${mysteryBoxId}-${event.event}`,
+            snakeId,
+            applyingTime,
+            chainId: event.chainId,
+            timestamp: event.timestamp,
+            message: `${error?.message}`,
+            txHash: event.transactionHash,
+            user: event.user,
+            countTransactions: 1,
+            blockNumber: event.blockNumber,
+        }
+        if (!pendingArtifact) await db.PendingArtifact.create(newPending)
+        if (pendingArtifact) {
+            await db.PendingArtifact.update({countTransactions: pendingArtifact + 1}, {where: {id: pendingArtifact.id}})
+        }
     }
 }
 
@@ -68,6 +87,7 @@ const handleBombArtifactEvent = async (event) => {
     let isDestroyed = false
     const bombId = `${snakeId}-${applyingTime}`
     const bombArtifact = await db.BombArtifact.findByPk(bombId)
+    const pendingArtifact = await db.PendingArtifact.findByPk(`${bombId}-${event.event}`)
 
     if (bombArtifact) return
     const snakeStats = await contract.methods.getSnakeStats(snakeId).call()
@@ -94,6 +114,7 @@ const handleBombArtifactEvent = async (event) => {
                 if (result) {
                     newBombArtifact.isDestroyed = false
                     await db.BombArtifact.create(newBombArtifact)
+                    if (pendingArtifact) await db.PendingArtifact.destroy({ where: { id: pendingArtifact.id } })
                 }
         } else if (rangeVariant === 5) {
             const newStakeAmount = '0x' + (+StakeAmount * 1.7).toString(16)
@@ -108,6 +129,7 @@ const handleBombArtifactEvent = async (event) => {
                 newBombArtifact.isDestroyed = false
                 newBombArtifact.stakeAmount = newStakeAmount
                 await db.BombArtifact.create(newBombArtifact)
+                if (pendingArtifact) await db.PendingArtifact.destroy({ where: { id: pendingArtifact.id } })
             }
         } else {
             const result = await contract.methods.updateStakeAmount(snakeId, '0', false, 3)
@@ -120,10 +142,27 @@ const handleBombArtifactEvent = async (event) => {
                 newBombArtifact.isDestroyed = true
                 newBombArtifact.stakeAmount = '0'
                 await db.BombArtifact.create(newBombArtifact)
+                if (pendingArtifact) await db.PendingArtifact.destroy({ where: { id: pendingArtifact.id } })
             }
         }
     } catch (error) {
         console.log('tx Error: ', error)
+        const newPending = {
+            id: `${bombId}-${event.event}`,
+            snakeId,
+            applyingTime,
+            chainId: event.chainId,
+            timestamp: event.timestamp,
+            message: `${error?.message}`,
+            txHash: event.transactionHash,
+            user: event.user,
+            countTransactions: 1,
+            blockNumber: event.blockNumber,
+        }
+        if (!pendingArtifact) await db.PendingArtifact.create(newPending)
+        if (pendingArtifact) {
+            await db.PendingArtifact.update({countTransactions: pendingArtifact + 1}, {where: {id: pendingArtifact.id}})
+        }
     }
 }
 const getHandler = (eventName) => {
