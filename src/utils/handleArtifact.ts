@@ -146,7 +146,6 @@ export const artifactHandler = async (events, chainId) => {
 
     web3.eth.accounts.wallet.add(account)
     web3.eth.defaultAccount = account.address
-    console.log('lower admin', account.address);
 
     for (let event of events) {
         const eventName = event.event
