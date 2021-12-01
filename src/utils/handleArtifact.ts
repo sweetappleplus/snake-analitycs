@@ -35,10 +35,13 @@ const handleMysteryBoxArtifactEvent = async (event) => {
 
     if (mysteryBoxArtifact) return
     try {
-        const result = await contract.methods.updateGameBalance(parseInt(snakeId), prizeAmount, 1)
+        // prizeAmount = (prizeAmount * (10 ** 18)).toString()
+        let prizeAmountToContract = '0x' + (prizeAmount * 10 ** 18).toString(16)
+        // console.log('mysterybox params =============', parseInt(snakeId), prizeAmount, prizeAmountToContract, 1);
+        const result = await contract.methods.updateGameBalance(parseInt(snakeId), prizeAmountToContract , 1)
         .send({
             from: owner,
-            gas: 22200,
+            gas: 500000,
             gasPrice: 15000000000
         })
 
@@ -81,22 +84,24 @@ const handleBombArtifactEvent = async (event) => {
     }
     try {
         if (rangeVariant < 5) {
-        const result = await contract.methods.updateStakeAmount(snakeId, StakeAmount, true, 3)
-            .send({
-                from: owner,
-                gas: 22200,
-                gasPrice: 15000000000
-            })
-            if (result) {
-                newBombArtifact.isDestroyed = false
-                await db.BombArtifact.create(newBombArtifact)
-            }
+            // console.log('bomb sa:', StakeAmount);
+            const result = await contract.methods.updateStakeAmount(snakeId, StakeAmount, true, 3)
+                .send({
+                    from: owner,
+                    gas: 500000,
+                    gasPrice: 15000000000
+                })
+                if (result) {
+                    newBombArtifact.isDestroyed = false
+                    await db.BombArtifact.create(newBombArtifact)
+                }
         } else if (rangeVariant === 5) {
-            const newStakeAmount = (+StakeAmount * 1.7).toString()
+            const newStakeAmount = '0x' + (+StakeAmount * 1.7).toString(16)
+            // console.log('bomb sa x1.7:', newStakeAmount);
             const result = await contract.methods.updateStakeAmount(snakeId, newStakeAmount, true, 3)
                 .send({
                     from: owner,
-                    gas: 22200,
+                    gas: 500000,
                     gasPrice: 15000000000
                 })
             if (result) {
@@ -108,7 +113,7 @@ const handleBombArtifactEvent = async (event) => {
             const result = await contract.methods.updateStakeAmount(snakeId, '0', false, 3)
             .send({
                 from: owner,
-                gas: 22200,
+                gas: 500000,
                 gasPrice: 15000000000
             })
             if (result) {
@@ -141,6 +146,7 @@ export const artifactHandler = async (events, chainId) => {
 
     web3.eth.accounts.wallet.add(account)
     web3.eth.defaultAccount = account.address
+    console.log('lower admin', account.address);
 
     for (let event of events) {
         const eventName = event.event

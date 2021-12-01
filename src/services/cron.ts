@@ -11,7 +11,7 @@ export const run = async () => {
 }
 
 export const Cron = () => {
-  const defaultCronExpression = "*/15 * * * *"
+  const defaultCronExpression = "*/2 * * * *"
   run()
   cron.schedule(process.env.CRON || defaultCronExpression, () => {
     run()
