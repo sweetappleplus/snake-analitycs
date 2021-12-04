@@ -57,6 +57,7 @@ const handleMysteryBoxArtifactEvent = async (event) => {
                 blockNumber: event.blockNumber
             }
             await db.MysteryBoxArtifact.create(newMysteryBoxArtifact)
+            await db.ArtifactEvent.update({isHandled: true},{ where : {id: `${event.transactionHash}-${event.blockNumber}`}})
             if (pendingArtifact) await db.PendingArtifact.destroy({ where: { id: pendingArtifact.id } })
         }
     } catch (error) {
@@ -75,7 +76,7 @@ const handleMysteryBoxArtifactEvent = async (event) => {
         }
         if (!pendingArtifact) await db.PendingArtifact.create(newPending)
         if (pendingArtifact) {
-            await db.PendingArtifact.update({countTransactions: pendingArtifact + 1}, {where: {id: pendingArtifact.id}})
+            await db.PendingArtifact.update({countTransactions: pendingArtifact.countTransactions  + 1}, {where: {id: pendingArtifact.id}})
         }
     }
 }
@@ -113,6 +114,8 @@ const handleBombArtifactEvent = async (event) => {
                 if (result) {
                     newBombArtifact.isDestroyed = false
                     await db.BombArtifact.create(newBombArtifact)
+                    await db.ArtifactEvent.update({isHandled: true},{ where : {id: `${event.transactionHash}-${event.blockNumber}`}})
+
                     if (pendingArtifact) await db.PendingArtifact.destroy({ where: { id: pendingArtifact.id } })
                 }
         } else if (rangeVariant === 5) {
@@ -128,6 +131,7 @@ const handleBombArtifactEvent = async (event) => {
                 newBombArtifact.isDestroyed = false
                 newBombArtifact.stakeAmount = newStakeAmount
                 await db.BombArtifact.create(newBombArtifact)
+                await db.ArtifactEvent.update({isHandled: true},{ where : {id: `${event.transactionHash}-${event.blockNumber}`}})
                 if (pendingArtifact) await db.PendingArtifact.destroy({ where: { id: pendingArtifact.id } })
             }
         } else {
@@ -141,6 +145,7 @@ const handleBombArtifactEvent = async (event) => {
                 newBombArtifact.isDestroyed = true
                 newBombArtifact.stakeAmount = '0'
                 await db.BombArtifact.create(newBombArtifact)
+                await db.ArtifactEvent.update({isHandled: true},{ where : {id: `${event.transactionHash}-${event.blockNumber}`}})
                 if (pendingArtifact) await db.PendingArtifact.destroy({ where: { id: pendingArtifact.id } })
             }
         }
@@ -160,7 +165,7 @@ const handleBombArtifactEvent = async (event) => {
         }
         if (!pendingArtifact) await db.PendingArtifact.create(newPending)
         if (pendingArtifact) {
-            await db.PendingArtifact.update({countTransactions: pendingArtifact + 1}, {where: {id: pendingArtifact.id}})
+            await db.PendingArtifact.update({countTransactions: pendingArtifact.countTransactions + 1}, {where: {id: pendingArtifact.id}})
         }
     }
 }

@@ -7,12 +7,14 @@ export const formattedArtifactData = (res) => {
   // console.log(checkArtifactsEvent)
   let formattedObject = res.map((e) => {
     return {
+      id: `${e.transactionHash}-${e.blockNumber}`,
       blockNumber: e.blockNumber,
       user: e.returnValues.user,
       address: e.address,
       transactionHash: e.transactionHash,
       snakeId: e.returnValues.snakeId,
       applyingTime: parseInt(e.returnValues.applyingTime),
+      isHandled: false,
       chainId: e.chainId,
       event: e.event,
       timestamp: e.timestamp,

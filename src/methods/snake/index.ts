@@ -20,6 +20,6 @@ export const Contracts = [
     NFT_MANAGER_CONTRACT,
     contractTitle: `${NFT_MANAGER.title}_${isProd ? 'MAIN': 'TEST'}`,
     event: 'allEvents',
-    startBlock: isProd ? 13081958 : 14561561
+    startBlock: isProd ? 13081958 : 14574706
   },
 ]
