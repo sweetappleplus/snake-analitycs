@@ -14,7 +14,7 @@ export const writeArtifacts = async () => {
       attributes: {
         exclude: ['methodId'],
       },
-      where: { chainId: chain },
+      where: { chainId: chain, isHandled: false },
       order: Sequelize.col('blockNumber')
     })
 

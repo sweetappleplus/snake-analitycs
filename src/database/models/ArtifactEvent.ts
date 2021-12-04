@@ -7,10 +7,9 @@ export default (sequelize: Model) => {
     "ArtifactEvent",
     {
       id: {
-        type: DataType.INTEGER,
+        type: DataType.STRING,
         unique: true,
         primaryKey: true,
-        autoIncrement: true,
         allowNull: false,
         field: "id",
       },
@@ -20,6 +19,7 @@ export default (sequelize: Model) => {
       applyingTime: { type: DataType.BIGINT, field: "applyingTime" },
       user: { type: DataType.STRING, field: "user" },
       event: { type: DataType.STRING, field: "event" },
+      isHandled: { type: DataType.BOOLEAN, field: "isHandled" },
       blockNumber: { type: DataType.INTEGER, field: "blockNumber" },
       timestamp: { type: DataType.BIGINT, field: "timestamp" },
       chainId: { type: DataType.INTEGER, field: "chainId" },
