@@ -75,7 +75,7 @@ const handleMysteryBoxArtifactEvent = async (event) => {
         }
         if (!pendingArtifact) await db.PendingArtifact.create(newPending)
         if (pendingArtifact) {
-            await db.PendingArtifact.update({countTransactions: pendingArtifact + 1}, {where: {id: pendingArtifact.id}})
+            await db.PendingArtifact.update({countTransactions: pendingArtifact.countTransactions  + 1}, {where: {id: pendingArtifact.id}})
         }
     }
 }
@@ -160,7 +160,7 @@ const handleBombArtifactEvent = async (event) => {
         }
         if (!pendingArtifact) await db.PendingArtifact.create(newPending)
         if (pendingArtifact) {
-            await db.PendingArtifact.update({countTransactions: pendingArtifact + 1}, {where: {id: pendingArtifact.id}})
+            await db.PendingArtifact.update({countTransactions: pendingArtifact.countTransactions + 1}, {where: {id: pendingArtifact.id}})
         }
     }
 }
