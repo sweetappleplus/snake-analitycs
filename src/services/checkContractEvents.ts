@@ -118,7 +118,7 @@ export const checkContractEvents = async (
         await db[getModelName(methodId)].bulkCreate(eventData, {ignoreDuplicates: true})
       }
     }
-    await db.StartBlock.update({ blockNumber: to + 1 }, { where: { contract: contractTitle } })
+    await db.StartBlock.update({ blockNumber: to }, { where: { contract: contractTitle } })
     console.log(`success from block ${idx} to ${latestBlock < idx + 5000 ? latestBlock : idx + 5000} for`, contractTitle)
   }
 
