@@ -31,6 +31,7 @@ export const formatedWithdrawnData = (res) => {
       address: e.address,
       transactionHash: e.transactionHash,
       amount: parseInt(e.returnValues.amount.slice(0, -18)),
+      amountFull: e.returnValues.amount,
       to: e.returnValues.to,
       chainId: e.chainId,
       event: e.event,
