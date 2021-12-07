@@ -17,6 +17,7 @@ export default (sequelize: Model) => {
       transactionHash: { type: DataType.STRING, field: 'transactionHash' },
       tokenId: { type: DataType.INTEGER, field: 'tokenId' },
       amount: { type: DataType.BIGINT, field: 'amount' },
+      amountFull: { type: DataType.STRING, field: 'amountFull' },
       to: { type: DataType.STRING, field: 'to' },
       event: { type: DataType.STRING, field: 'event' },
       blockNumber: { type: DataType.INTEGER, field: 'blockNumber' },
