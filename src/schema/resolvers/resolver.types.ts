@@ -1,5 +1,5 @@
 export interface Parameters {
-    include?: any
-    where?: object
-    order?: any
-  }
+  include?: any
+  where?: object
+  order?: any
+}

@@ -6,6 +6,9 @@ import ArtifactEvent from './ArtifactEvent'
 import MysteryBoxArtifact from './MysteryBoxArtifact'
 import PendingArtifact from './PendingArtifact'
 import BombArtifact from './BombArtifact'
+import StatisticInfo from './StatisticInfo'
+import StatisticInfoDayData from './StatisticInfoDayData'
+import WithdrawnEvent from './WithdrawnEvent'
 import { Cron, run } from '../../services/cron'
 import { fillSystemTables } from '../../services/fillSystemTables'
 
@@ -67,7 +70,17 @@ Sequelize.postgres.DECIMAL.parse = function (value) {
   return parseFloat(value)
 }
 
-var models = [Chain, StartBlock, ArtifactEvent, MysteryBoxArtifact, BombArtifact, PendingArtifact]
+var models = [
+  Chain,
+  StartBlock,
+  ArtifactEvent,
+  MysteryBoxArtifact,
+  BombArtifact,
+  PendingArtifact,
+  StatisticInfo,
+  WithdrawnEvent,
+  StatisticInfoDayData
+]
 
 // Initialize models
 models.forEach((model) => {

@@ -1,13 +1,19 @@
 //@ts-nocheck
-import { checkContractEvents } from './checkContractEvents';
-import { Contracts } from '../methods/snake'
+import { checkContractEvents } from './checkContractEvents'
+import { ContractsManager } from '../methods/snake'
+import { ContractsStackingPool } from '../methods/stakckingPool'
 import { artifactsResolver } from '../services/saveAnalyticArtifacts'
+import { stackingPoolResolver } from '../services/saveStatisticInfoData'
 
 const getContractData = (methodId: Number) => {
   const contractsData = {
     1: {
-      contracts: Contracts,
+      contracts: ContractsManager,
       resolveFunc: artifactsResolver
+    },
+    2: {
+      contracts: ContractsStackingPool,
+      resolveFunc: stackingPoolResolver
     }
   }
   return contractsData[methodId]

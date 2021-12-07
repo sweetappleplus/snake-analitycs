@@ -1,9 +1,4 @@
-import schema from "./schema.gql"
-import chain from "./chain.gql"
+import schema from './schema.gql'
+import chain from './chain.gql'
 
-
-export const typeDefs = [
-  schema,
-
-  chain,
-]
+export const typeDefs = [schema, chain]

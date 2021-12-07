@@ -1,6 +1,6 @@
 // @ts-ignore
-import db from "../database/models"
-import { Sequelize, Op } from "sequelize"
+import db from '../database/models'
+import { Sequelize, Op } from 'sequelize'
 import { artifactHandler } from '../utils/handleArtifact'
 
 export const artifactsResolver = async () => {
@@ -12,7 +12,7 @@ export const writeArtifacts = async () => {
   for (const chain of chains) {
     const events = await db.ArtifactEvent.findAll({
       attributes: {
-        exclude: ['methodId'],
+        exclude: ['methodId']
       },
       where: { chainId: chain, isHandled: false },
       order: Sequelize.col('blockNumber')
