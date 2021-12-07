@@ -185,7 +185,10 @@ const handleBombArtifactEvent = async (event) => {
     if (!pendingArtifact) await db.PendingArtifact.create(newPending)
     if (pendingArtifact) {
       await db.PendingArtifact.update(
-        { countTransactions: pendingArtifact.countTransactions + 1 },
+        {
+            countTransactions: pendingArtifact.countTransactions + 1,
+            txHash: error?.transactionHash || event.transactionHash,
+        },
         { where: { id: pendingArtifact.id } }
       )
     }
