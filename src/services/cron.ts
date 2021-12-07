@@ -2,7 +2,7 @@
 import cron from 'node-cron'
 import { writeContracts } from './processData'
 
-const contractMethodIds = [1] // order contract methods
+const contractMethodIds = [1, 2] // order contract methods
 
 export const run = async () => {
   for (const methodId of contractMethodIds) {
@@ -11,7 +11,7 @@ export const run = async () => {
 }
 
 export const Cron = () => {
-  const defaultCronExpression = "*/2 * * * *"
+  const defaultCronExpression = '*/2 * * * *'
   run()
   cron.schedule(process.env.CRON || defaultCronExpression, () => {
     run()

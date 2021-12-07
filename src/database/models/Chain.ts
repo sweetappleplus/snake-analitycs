@@ -1,10 +1,10 @@
-import DataType from "sequelize"
+import DataType from 'sequelize'
 
-import { Model } from "../types/model.model"
+import { Model } from '../types/model.model'
 
 export default (sequelize: Model) => {
   const Chain = sequelize.define(
-    "Chain",
+    'Chain',
     {
       id: {
         type: DataType.INTEGER,
@@ -12,13 +12,13 @@ export default (sequelize: Model) => {
         primaryKey: true,
         autoIncrement: true,
         allowNull: false,
-        field: "id",
+        field: 'id'
       },
-      chainTitle: { type: DataType.STRING, field: "chainTitle" },
+      chainTitle: { type: DataType.STRING, field: 'chainTitle' }
     },
     {
-      tableName: "chain",
-      timestamps: false,
+      tableName: 'chain',
+      timestamps: false
     }
   )
   return Chain

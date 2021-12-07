@@ -1,10 +1,10 @@
-import DataType from "sequelize"
+import DataType from 'sequelize'
 
-import { Model } from "../types/model.model"
+import { Model } from '../types/model.model'
 
 export default (sequelize: Model) => {
   const StartBlock = sequelize.define(
-    "StartBlock",
+    'StartBlock',
     {
       id: {
         type: DataType.INTEGER,
@@ -12,18 +12,18 @@ export default (sequelize: Model) => {
         primaryKey: true,
         autoIncrement: true,
         allowNull: false,
-        field: "id",
+        field: 'id'
       },
-      contract: { type: DataType.STRING, field: "contract" },
+      contract: { type: DataType.STRING, field: 'contract' },
       blockNumber: {
         type: DataType.INTEGER,
-        field: "blockNumber",
-        defaultValue: 8100000,
-      },
+        field: 'blockNumber',
+        defaultValue: 8100000
+      }
     },
     {
-      tableName: "start_block",
-      timestamps: false,
+      tableName: 'start_block',
+      timestamps: false
     }
   )
   return StartBlock

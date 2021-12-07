@@ -2,7 +2,6 @@
 import isArtifactEvents from '../constants/artifacts'
 
 export const formattedArtifactData = (res) => {
-
   if (!res.length) return false
   // console.log(checkArtifactsEvent)
   let formattedObject = res.map((e) => {
@@ -17,7 +16,25 @@ export const formattedArtifactData = (res) => {
       isHandled: false,
       chainId: e.chainId,
       event: e.event,
-      timestamp: e.timestamp,
+      timestamp: e.timestamp
+    }
+  })
+  return formattedObject
+}
+
+export const formatedWithdrawnData = (res) => {
+  let formattedObject = res.map((e) => {
+    return {
+      id: `${e.transactionHash}-${e.blockNumber}`,
+      blockNumber: e.blockNumber,
+      tokenId: e.returnValues.tokenId,
+      address: e.address,
+      transactionHash: e.transactionHash,
+      amount: parseInt(e.returnValues.amount.slice(0, -18)),
+      to: e.returnValues.to,
+      chainId: e.chainId,
+      event: e.event,
+      timestamp: e.timestamp
     }
   })
   return formattedObject
@@ -33,191 +50,179 @@ export const formatedSwapData = (res) => {
     approval: []
   }
 
-  res.forEach(e => {
+  res.forEach((e) => {
     const swapEvent = e.event
 
     switch (swapEvent) {
       case 'Swap':
-        formattedObject.swap.push(
-          {
-            address: e.address,
-            logIndex: e.logIndex,
-            blockNumber: e.blockNumber,
-            transactionHash: e.transactionHash,
-            user: e.returnValues.sender,
-            amount0In: e.returnValues.amount0In,
-            amount1In: e.returnValues.amount1In,
-            amount0Out: e.returnValues.amount0Out,
-            amount1Out: e.returnValues.amount1Out,
-            recipient: e.returnValues.to,
-            chainId: e.chainId,
-            methodId: e.methodId,
-            timestamp: e.timestamp,
-            eventName: 'swap'
-          }
-        )
+        formattedObject.swap.push({
+          address: e.address,
+          logIndex: e.logIndex,
+          blockNumber: e.blockNumber,
+          transactionHash: e.transactionHash,
+          user: e.returnValues.sender,
+          amount0In: e.returnValues.amount0In,
+          amount1In: e.returnValues.amount1In,
+          amount0Out: e.returnValues.amount0Out,
+          amount1Out: e.returnValues.amount1Out,
+          recipient: e.returnValues.to,
+          chainId: e.chainId,
+          methodId: e.methodId,
+          timestamp: e.timestamp,
+          eventName: 'swap'
+        })
         break
       case 'Sync':
-        formattedObject.sync.push(
-          {
-            blockNumber: e.blockNumber,
-            transactionHash: e.transactionHash,
-            reserve0: e.returnValues.reserve0,
-            reserve1: e.returnValues.reserve1,
-            address: e.address,
-            chainId: e.chainId,
-            methodId: e.methodId,
-            timestamp: e.timestamp,
-            eventName: 'sync'
-          }
-        )
+        formattedObject.sync.push({
+          blockNumber: e.blockNumber,
+          transactionHash: e.transactionHash,
+          reserve0: e.returnValues.reserve0,
+          reserve1: e.returnValues.reserve1,
+          address: e.address,
+          chainId: e.chainId,
+          methodId: e.methodId,
+          timestamp: e.timestamp,
+          eventName: 'sync'
+        })
         break
       case 'Approval':
-        formattedObject.approval.push(
-          {
-            blockNumber: e.blockNumber,
-            transactionHash: e.transactionHash,
-            owner: e.returnValues.owner,
-            spender: e.returnValues.spender,
-            value: e.returnValues.value,
-            chainId: e.chainId,
-            address: e.address,
-            methodId: e.methodId,
-            timestamp: e.timestamp,
-            eventName: 'approval'
-          }
-        )
+        formattedObject.approval.push({
+          blockNumber: e.blockNumber,
+          transactionHash: e.transactionHash,
+          owner: e.returnValues.owner,
+          spender: e.returnValues.spender,
+          value: e.returnValues.value,
+          chainId: e.chainId,
+          address: e.address,
+          methodId: e.methodId,
+          timestamp: e.timestamp,
+          eventName: 'approval'
+        })
         break
       case 'Transfer':
-        formattedObject.transfer.push(
-          {
-            address: e.address,
-            blockNumber: e.blockNumber,
-            transactionHash: e.transactionHash,
-            user: e.returnValues.from,
-            recipient: e.returnValues.to,
-            value: e.returnValues.value,
-            chainId: e.chainId,
-            methodId: e.methodId,
-            timestamp: e.timestamp,
-            eventName: 'transfer'
-          }
-        )
+        formattedObject.transfer.push({
+          address: e.address,
+          blockNumber: e.blockNumber,
+          transactionHash: e.transactionHash,
+          user: e.returnValues.from,
+          recipient: e.returnValues.to,
+          value: e.returnValues.value,
+          chainId: e.chainId,
+          methodId: e.methodId,
+          timestamp: e.timestamp,
+          eventName: 'transfer'
+        })
         break
       case 'Mint':
-        formattedObject.mint.push(
-          {
-            address: e.address,
-            blockNumber: e.blockNumber,
-            transactionHash: e.transactionHash,
-            logIndex: e.logIndex,
-            user: e.returnValues.sender,
-            amount0: e.returnValues.amount0,
-            amount1: e.returnValues.amount1,
-            chainId: e.chainId,
-            methodId: e.methodId,
-            timestamp: e.timestamp,
-            eventName: 'mint'
-          }
-        )
+        formattedObject.mint.push({
+          address: e.address,
+          blockNumber: e.blockNumber,
+          transactionHash: e.transactionHash,
+          logIndex: e.logIndex,
+          user: e.returnValues.sender,
+          amount0: e.returnValues.amount0,
+          amount1: e.returnValues.amount1,
+          chainId: e.chainId,
+          methodId: e.methodId,
+          timestamp: e.timestamp,
+          eventName: 'mint'
+        })
         break
       case 'Burn':
-        formattedObject.burn.push(
-          {
-            address: e.address,
-            blockNumber: e.blockNumber,
-            transactionHash: e.transactionHash,
-            user: e.returnValues.sender,
-            logIndex: e.logIndex,
-            amount0: e.returnValues.amount0,
-            amount1: e.returnValues.amount1,
-            chainId: e.chainId,
-            methodId: e.methodId,
-            timestamp: e.timestamp,
-            eventName: 'burn'
-          }
-        )
+        formattedObject.burn.push({
+          address: e.address,
+          blockNumber: e.blockNumber,
+          transactionHash: e.transactionHash,
+          user: e.returnValues.sender,
+          logIndex: e.logIndex,
+          amount0: e.returnValues.amount0,
+          amount1: e.returnValues.amount1,
+          chainId: e.chainId,
+          methodId: e.methodId,
+          timestamp: e.timestamp,
+          eventName: 'burn'
+        })
         break
       default:
         break
     }
   })
-//   let formattedObject = res.map((e) => {
-//     const swapEvent = e.event
+  //   let formattedObject = res.map((e) => {
+  //     const swapEvent = e.event
 
-//     switch (swapEvent) {
-//       case 'Swap':
-//         return {
-//           blockNumber: e.blockNumber,
-//           transactionHash: e.transactionHash,
-//           user: e.returnValues.sender,
-//           amount0In: e.returnValues.amount0In,
-//           amount1In: e.returnValues.amount1In,
-//           amount0Out: e.returnValues.amount0Out,
-//           amount1Out: e.returnValues.amount1Out,
-//           recipient: e.returnValues.to,
-//           chainId: e.chainId,
-//           methodId: e.methodId,
-//           timestamp: e.timestamp,
-//         }
-//       case 'Sync':
-//         return {
-//           blockNumber: e.blockNumber,
-//           transactionHash: e.transactionHash,
-//           reserved0: e.returnValues.reserve0,
-//           reserved1: e.returnValues.reserve1,
-//           chainId: e.chainId,
-//           methodId: e.methodId,
-//           timestamp: e.timestamp,
-//         }
-//       case 'Approval':
-//         return {
-//           blockNumber: e.blockNumber,
-//           transactionHash: e.transactionHash,
-//           owner: e.returnValues.owner,
-//           spender: e.returnValues.spender,
-//           value: e.returnValues.value,
-//           chainId: e.chainId,
-//           methodId: e.methodId,
-//           timestamp: e.timestamp,
-//         }
-//       case 'Transfer':
-//         return {
-//           blockNumber: e.blockNumber,
-//           transactionHash: e.transactionHash,
-//           user: e.returnValues.from,
-//           recipient: e.returnValues.to,
-//           value: e.returnValues.value,
-//           chainId: e.chainId,
-//           methodId: e.methodId,
-//           timestamp: e.timestamp,
-//         }
-//       case 'Mint':
-//         return {
-//           blockNumber: e.blockNumber,
-//           transactionHash: e.transactionHash,
-//           user: e.returnValues.sender,
-//           amount0: e.returnValues.amount0,
-//           amount1: e.returnValues.amount1,
-//           chainId: e.chainId,
-//           methodId: e.methodId,
-//           timestamp: e.timestamp,
-//         }
-//       case 'Burn':
-//         return {
-//           blockNumber: e.blockNumber,
-//           transactionHash: e.transactionHash,
-//           user: e.returnValues.sender,
-//           amount0: e.returnValues.amount0,
-//           amount1: e.returnValues.amount1,
-//           chainId: e.chainId,
-//           methodId: e.methodId,
-//           timestamp: e.timestamp,
-//         }
-//       default:
-//         break
-//     }
-//   })
+  //     switch (swapEvent) {
+  //       case 'Swap':
+  //         return {
+  //           blockNumber: e.blockNumber,
+  //           transactionHash: e.transactionHash,
+  //           user: e.returnValues.sender,
+  //           amount0In: e.returnValues.amount0In,
+  //           amount1In: e.returnValues.amount1In,
+  //           amount0Out: e.returnValues.amount0Out,
+  //           amount1Out: e.returnValues.amount1Out,
+  //           recipient: e.returnValues.to,
+  //           chainId: e.chainId,
+  //           methodId: e.methodId,
+  //           timestamp: e.timestamp,
+  //         }
+  //       case 'Sync':
+  //         return {
+  //           blockNumber: e.blockNumber,
+  //           transactionHash: e.transactionHash,
+  //           reserved0: e.returnValues.reserve0,
+  //           reserved1: e.returnValues.reserve1,
+  //           chainId: e.chainId,
+  //           methodId: e.methodId,
+  //           timestamp: e.timestamp,
+  //         }
+  //       case 'Approval':
+  //         return {
+  //           blockNumber: e.blockNumber,
+  //           transactionHash: e.transactionHash,
+  //           owner: e.returnValues.owner,
+  //           spender: e.returnValues.spender,
+  //           value: e.returnValues.value,
+  //           chainId: e.chainId,
+  //           methodId: e.methodId,
+  //           timestamp: e.timestamp,
+  //         }
+  //       case 'Transfer':
+  //         return {
+  //           blockNumber: e.blockNumber,
+  //           transactionHash: e.transactionHash,
+  //           user: e.returnValues.from,
+  //           recipient: e.returnValues.to,
+  //           value: e.returnValues.value,
+  //           chainId: e.chainId,
+  //           methodId: e.methodId,
+  //           timestamp: e.timestamp,
+  //         }
+  //       case 'Mint':
+  //         return {
+  //           blockNumber: e.blockNumber,
+  //           transactionHash: e.transactionHash,
+  //           user: e.returnValues.sender,
+  //           amount0: e.returnValues.amount0,
+  //           amount1: e.returnValues.amount1,
+  //           chainId: e.chainId,
+  //           methodId: e.methodId,
+  //           timestamp: e.timestamp,
+  //         }
+  //       case 'Burn':
+  //         return {
+  //           blockNumber: e.blockNumber,
+  //           transactionHash: e.transactionHash,
+  //           user: e.returnValues.sender,
+  //           amount0: e.returnValues.amount0,
+  //           amount1: e.returnValues.amount1,
+  //           chainId: e.chainId,
+  //           methodId: e.methodId,
+  //           timestamp: e.timestamp,
+  //         }
+  //       default:
+  //         break
+  //     }
+  //   })
   return formattedObject
 }
 
@@ -232,7 +237,7 @@ export const formatedLendData = (res) => {
       price: e.returnValues.price,
       chainId: e.chainId,
       methodId: e.methodId,
-      timestamp: e.timestamp,
+      timestamp: e.timestamp
     }
     return newObj
   })
@@ -250,7 +255,7 @@ export const formatedP2PData = (res) => {
       askedAmount: e.returnValues.askedAmount,
       chainId: e.chainId,
       methodId: e.methodId,
-      timestamp: e.timestamp,
+      timestamp: e.timestamp
     }
     return newObj
   })
@@ -267,15 +272,15 @@ export const formatedBorrowData = (res) => {
       loanId: e.returnValues.loanId,
       loanToken: e.returnValues.loanToken,
       collateralToken: e.returnValues.collateralToken,
-      newPrincipal:  e.returnValues.newPrincipal,
-      newCollateral:  e.returnValues.newCollateral,
-      interestRate:  e.returnValues.interestRate,
-      interestDuration:  e.returnValues.interestDuration,
+      newPrincipal: e.returnValues.newPrincipal,
+      newCollateral: e.returnValues.newCollateral,
+      interestRate: e.returnValues.interestRate,
+      interestDuration: e.returnValues.interestDuration,
       collateralToLoanRate: e.returnValues.collateralToLoanRate,
       currentMargin: e.returnValues.currentMargin,
       chainId: e.chainId,
       methodId: e.methodId,
-      timestamp: e.timestamp,
+      timestamp: e.timestamp
     }
     return newObj
   })
@@ -292,7 +297,7 @@ export const formatedPoolData = (res) => {
       amount1: e.returnValues.amount1,
       chainId: e.chainId,
       methodId: e.methodId,
-      timestamp: e.timestamp,
+      timestamp: e.timestamp
     }
     return newObj
   })
@@ -310,7 +315,7 @@ export const formattedInitialAcquisition = (res) => {
       user: e.returnValues.systemTokenRecipient,
       chainId: e.chainId,
       methodId: e.methodId,
-      timestamp: e.timestamp,
+      timestamp: e.timestamp
     }
     return newObj
   })

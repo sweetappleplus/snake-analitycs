@@ -1,8 +1,5 @@
-import chain from "./chain"
+import chain from './chain'
 
-import {DateScalar} from "./scalar/dateScalar"
+import { DateScalar } from './scalar/dateScalar'
 
-export const resolvers = [
-  chain,
-  { Date: DateScalar },
-]
+export const resolvers = [chain, { Date: DateScalar }]
