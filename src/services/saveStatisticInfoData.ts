@@ -151,7 +151,7 @@ const checkDayData = async (eventsObj: any) => {
 }
 
 export const stackingPoolResolver = async () => {
-  const chains = [97]
+  const chains = [56, 97]
   for (const chain of chains) {
     const network = chain === 56 ? 'Main' : 'Test'
     const [lastBlock] = await db.StartBlock.findOrCreate({
