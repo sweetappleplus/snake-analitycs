@@ -194,10 +194,34 @@ const handleBombArtifactEvent = async (event) => {
     }
   }
 }
+
+const handleTrophyArtifactEvent = async (event) => {
+    const { snakeId, owner, contract, applyingTime, transactionHash, user } = event;
+    const rangeVariant = randomInteger(1, 3)
+    let isWinning = rangeVariant == 3 ? true : false;
+    const id = `${snakeId}-${applyingTime}`
+
+    const newTrophyArtifact = {
+        snakeId,
+        id,
+        transactionHash,
+        user,
+        applyingTime,
+        applyingDate: new Date(parseInt(event.timestamp)),
+        chainId: event.chainId,
+        isWinning,
+        timestamp: event.timestamp,
+        blockNumber: event.blockNumber,
+    }
+
+    await db.TrophyArtifact.create(newTrophyArtifact, { ignoreDuplicates: true })
+}
+
 const getHandler = (eventName) => {
   const handlers = {
     ApplyMysteryBoxArtifact: handleMysteryBoxArtifactEvent,
-    ApplyBombArtifact: handleBombArtifactEvent
+    ApplyBombArtifact: handleBombArtifactEvent,
+    ApplyTrophyArtifact: handleTrophyArtifactEvent
   }
 
   return handlers[eventName]

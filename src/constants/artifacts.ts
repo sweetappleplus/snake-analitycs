@@ -14,4 +14,4 @@ export const isArtifactEvents = (eventName: string): boolean => {
 }
 
 export const isHandledArtifactEvents = (eventName: string): boolean =>
-  'ApplyMysteryBoxArtifact' === eventName || 'ApplyBombArtifact' === eventName
+  'ApplyMysteryBoxArtifact' === eventName || 'ApplyBombArtifact' === eventName || 'ApplyTrophyArtifact' == eventName

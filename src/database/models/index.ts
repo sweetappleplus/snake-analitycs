@@ -9,7 +9,10 @@ import BombArtifact from './BombArtifact'
 import StatisticInfo from './StatisticInfo'
 import StatisticInfoDayData from './StatisticInfoDayData'
 import WithdrawnEvent from './WithdrawnEvent'
-import { Cron, run } from '../../services/cron'
+import TrophyArtifact from './TrophyArtifact'
+import TrophyArtifactPayment from './TrophyArtifactPayment'
+import Agregated from './Agregated'
+import { Cron, writeContractsTask, payTrophyRewardTask } from '../../services/cron'
 import { fillSystemTables } from '../../services/fillSystemTables'
 
 let db: any = {}
@@ -76,10 +79,13 @@ var models = [
   ArtifactEvent,
   MysteryBoxArtifact,
   BombArtifact,
+  TrophyArtifact, 
   PendingArtifact,
   StatisticInfo,
   WithdrawnEvent,
-  StatisticInfoDayData
+  StatisticInfoDayData,
+  Agregated, 
+  TrophyArtifactPayment
 ]
 
 // Initialize models
@@ -97,7 +103,8 @@ Object.keys(db).forEach((key) => {
 
 sequelize.sync().then(() => {
   fillSystemTables()
-  Cron()
+  Cron(writeContractsTask, "*/2 * * * *")
+  // Cron(payTrophyRewardTask, "0 0 0 ? * 2/7 *") 
 })
 
 db.sequelize = sequelize
