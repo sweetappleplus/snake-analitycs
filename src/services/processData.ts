@@ -6,24 +6,55 @@ import { artifactsResolver } from '../services/saveAnalyticArtifacts'
 import { stackingPoolResolver } from '../services/saveStatisticInfoData'
 import { Op } from 'sequelize'
 import Web3 from 'web3'
+import axios from 'axios'
 import { networks } from '../constants/networks'
 import { contracts } from '../constants/contracts'
 import db from "../database/models"
 
-const paymentPeriodDays = 7;
-const rewardPercent = 0.1;
-const chainId = process.env.IS_PROD ? 56 : 97;
+const { NFT_MANAGER, SNAKE_NFT, STACKING_POOL, BUSD} = contracts
 
+const chainId = process.env.IS_PROD ? 56 : 97;
 const network = chainId === 56 ? networks.bsc_main : networks.bsc_test
 const web3 = new Web3(network)
-const { NFT_MANAGER, SNAKE_NFT } = contracts
+
 const nftManager = new web3.eth.Contract(NFT_MANAGER.abi[chainId], NFT_MANAGER.address[chainId])
 const snakeNft = new web3.eth.Contract(SNAKE_NFT.abi[chainId], SNAKE_NFT.address[chainId])
+const stakingPool = new web3.eth.Contract(STACKING_POOL.abi[chainId], STACKING_POOL.address[chainId])
+const busd = new web3.eth.Contract(BUSD.abi[chainId], BUSD.address[chainId])
+
 const privateKey = process.env.OWNER_PRIVATE_KEY
 const owner = web3.eth.accounts.privateKeyToAccount('0x' + privateKey)
+web3.eth.accounts.wallet.add(owner)
 
-let profit = [
-]
+const dayInMs = 86400000;
+const gas = 500000;
+const gasPrice = 15000000000;
+const precision = 10 ** 18;
+
+const paymentPeriodDays = 7;
+const trophyRewardPercent = 0.1;
+const unicornRewardPercent = 0.02;
+let nonExistingSnakes = [];
+let trophyProfit = [];
+
+const getSNKRate = async (amount) => {
+  try {
+    let result = await axios.get('https://pro-api.coinmarketcap.com/v1/tools/price-conversion', {
+      params: {
+        'symbol': 'SNK',
+        'amount': amount
+      },
+      headers: {
+        'X-CMC_PRO_API_KEY': process.env.COINMARKETCAP_API_KEY
+      }
+    })
+
+    return result.data.data.quote.USD.price
+  } catch (e) {
+    console.log(e.response.data.error_message)
+    return 0;
+  }
+}
 
 const getContractData = (methodId: Number) => {
   const contractsData = {
@@ -41,24 +72,23 @@ const getContractData = (methodId: Number) => {
 
 const setTrophyReward = async (currentTimestamp) => {
   for (let i = paymentPeriodDays; i > 0; i--) {
-    console.log(i)
     let totalProfitForPeriod = await getTotalProfitForDay(currentTimestamp, i)
-    console.log("profit ", totalProfitForPeriod)
+    console.log(`day ${i} total profit: ${totalProfitForPeriod}`)
     let snakesWinnedTrophies = await getSnakesWinnedTrophies(currentTimestamp, i);
-    console.log("winned snakes ", i, " ", snakesWinnedTrophies)
-    let amountPerSnake = (totalProfitForPeriod * rewardPercent / snakesWinnedTrophies.length);
+    console.log(`day ${i} winned snakes: ${snakesWinnedTrophies}`)
+    let amountPerSnake = (totalProfitForPeriod * trophyRewardPercent / snakesWinnedTrophies.length);
     let objects = snakesWinnedTrophies.map((e) => { return { snake: e.snakeId, profitAmount: amountPerSnake } });
     console.log(objects);
 
     objects.forEach(e => {
-      let ex = profit.find(pe => pe.snake === e.snake)
+      let ex = trophyProfit.find(pe => pe.snake === e.snake)
       if(ex) {
         ex.profitAmount += e.profitAmount;
       } else {
-        profit.push(e)
+        trophyProfit.push(e)
       }
     });
-    console.log("profit", profit)
+    console.log(`day ${i} distributed profit: ${trophyProfit}`)
   }
 }
 
@@ -112,39 +142,163 @@ const sentRewardForSnake = async (snakeId, paymentAmount) => {
     snakeId,
     user: snakeOwner,
     paymentAmount,
-    timestamp: new Date(),
+    timestamp: Date.now(),
     chainId,
     transactionHash: "",
     error: ""
   }
 
-  let paymentAmountConverted = "0x" + (paymentAmount * 10 ** 18).toString(16);
+  let paymentAmountConverted = "0x" + (paymentAmount * precision).toString(16);
   
   try {
-    await nftManager.methods.updateGameBalance(snakeId, paymentAmountConverted, 5).send({
+    let result = await nftManager.methods.updateGameBalance(snakeId, paymentAmountConverted, 5).send({
       from: owner.address,
-      gas: 500000,
-      gasPrice: 15000000000
-    }).on('receipt', async (res) => {
-      console.log(res)
-      object.txHash = res.transactionHash;
-      await db.TrophyArtifactPayment.create(object);
+      gas,
+      gasPrice
     })
+
+    if(result) {
+      object.transactionHash = result.transactionHash;
+      await db.TrophyArtifactPayment.create(object);
+    }
   } catch (err) {
-    console.log(err);
-    object.txHash = res.e;
+    object.transactionHash = err?.transactionHash;
+    object.error = err?.message
     await db.TrophyArtifactPayment.create(object);
   }
 }
 
+const getUnicornOwners = async (latestBlock) => {
+  let eventsData = await nftManager.getPastEvents('ApplyRainbowUnicornArtifact', {
+    fromBlock: latestBlock - 4999,
+    toBlock: latestBlock
+  }, (err, events) => { if(err) console.log(err) })
+
+  if(eventsData.length == 0) {
+    return await getUnicornOwners(latestBlock - 4999)
+  } else {
+    return eventsData.map((i) => { return i.returnValues.user });
+  }
+}
+
+const getTotalEarnedAmount = async () => {
+  let totalEarned = 0;
+
+  let latestBlock = await web3.eth.getBlockNumber()
+  let lastSnakeId = await getLastSnakeId(latestBlock);
+
+  for (let i = lastSnakeId; i > 0; i--) {
+    if(!nonExistingSnakes.includes(i)) {
+      try {
+        let result = await stakingPool.methods.earned(i).call();
+        totalEarned += parseInt(result);
+      } catch (e) {
+        nonExistingSnakes.push(i);
+        continue;
+      }
+    }
+  }
+
+  return totalEarned;
+}
+
+const getLastSnakeId = async (latestBlock) => {
+  let eventsData = await nftManager.getPastEvents('HatchEgg', {
+    fromBlock: latestBlock - 4999,
+    toBlock: latestBlock
+  }, (err, events) => { if(err) console.log(err) })
+
+  if(eventsData.length == 0) {
+    return await getLastSnakeId(latestBlock - 4999)
+  } else {
+    return eventsData[eventsData.length - 1].returnValues.tokenId;
+  }
+}
+
+const sendRewardToUnicornOwner = async (user, paymentAmount, totalEarned) => {
+  let object = {
+    user,
+    totalEarned: totalEarned / precision,
+    paymentAmount: paymentAmount / precision,
+    timestamp: Date.now(),
+    chainId,
+    transactionHash: "",
+    error: ""
+  }
+
+  let paymentAmountConverted = "0x" + (paymentAmount).toString(16);
+  
+  try {
+    let result = await busd.methods.transfer(user, paymentAmountConverted).send({
+      from: owner.address,
+      gas,
+      gasPrice
+    })
+
+    if(result) {
+      object.transactionHash = result.transactionHash;
+      await db.UnicornArtifactPayment.create(object);
+    }
+  } catch (err) {
+    object.transactionHash = err?.transactionHash;
+    object.error = err?.message
+    await db.UnicornArtifactPayment.create(object);
+  }
+}
+
+const getEarnedDifference = async (user, totalEarned) => {
+  let previousPayments = await db.UnicornArtifactPayment.findAll({
+    where: { 
+      user: user
+    },
+    order: [
+      ['id', 'DESC']
+    ]
+  })
+
+  if(previousPayments[0]) {
+    if(previousPayments[0].totalEarned < totalEarned) {
+      return 0;
+    } else {
+      return totalEarned - previousPayments[0].totalEarned;
+    }
+  } else {
+    return totalEarned;
+  } 
+}
+
 export const sendTrophyReward = async () => {
-  let zeroTime = (parseInt(Date.now() / 86400000) * 86400000)
+  let zeroTime = (parseInt(Date.now() / dayInMs) * dayInMs)
   await setTrophyReward(zeroTime)
 
-  let promises = profit.map((s) => {
-    return sentRewardForSnake(s.snake, s.profitAmount)
+  trophyProfit.forEach(async (s) => {
+    await sentRewardForSnake(s.snake, s.profitAmount)
+
+    //replacement transaction underpriced
   })
-  // await Promise.all(promises)
+
+  trophyProfit = []
+}
+
+export const sendUnicornReward = async () => {
+  let owners = await getUnicornOwners()
+  let totalEarned = await getTotalEarnedAmount();
+
+  owners.forEach(async (u) => {
+    let earnedDifference = await getEarnedDifference(u, totalEarned);
+
+    if(earnedDifference == 0) {
+      return;
+    }
+
+    let reward = earnedDifference * unicornRewardPercent / precision;
+    let rewardConverted = await getSNKRate(reward);
+
+    console.log(`Reward: ${reward} SNK \nReward: ${rewardConverted} BUSD`)
+    console.log(owners);  
+    
+    await sendRewardToUnicornOwner(u, rewardConverted * precision, totalEarned);
+  });
 }
 
 export const writeContracts = async (methodId: Number) => {
@@ -176,4 +330,4 @@ export const writeContracts = async (methodId: Number) => {
     }
     startProm(contractsPromise)
   })
-}
+} 

@@ -1,6 +1,6 @@
 //@ts-nocheck
 import cron from 'node-cron'
-import { writeContracts, sendTrophyReward } from './processData'
+import { writeContracts, sendTrophyReward, sendUnicornReward } from './processData'
 
 const contractMethodIds = [1, 2] // order contract methods
 
@@ -11,7 +11,11 @@ export const writeContractsTask = async () => {
 }
 
 export const payTrophyRewardTask = async () => {
-  // await sendTrophyReward();
+  await sendTrophyReward();
+}
+
+export const payUnicornRewardTask = async () => {
+  await sendUnicornReward();
 }
 
 export const Cron = (task, expression) => {
