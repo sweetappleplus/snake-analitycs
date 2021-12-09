@@ -16,8 +16,9 @@ const chainId = process.env.IS_PROD ? 56 : 97;
 
 const network = chainId === 56 ? networks.bsc_main : networks.bsc_test
 const web3 = new Web3(network)
-const { NFT_MANAGER } = contracts
-const contract = new web3.eth.Contract(NFT_MANAGER.abi[chainId], NFT_MANAGER.address[chainId])
+const { NFT_MANAGER, SNAKE_NFT } = contracts
+const nftManager = new web3.eth.Contract(NFT_MANAGER.abi[chainId], NFT_MANAGER.address[chainId])
+const snakeNft = new web3.eth.Contract(SNAKE_NFT.abi[chainId], SNAKE_NFT.address[chainId])
 const privateKey = process.env.OWNER_PRIVATE_KEY
 const owner = web3.eth.accounts.privateKeyToAccount('0x' + privateKey)
 
@@ -104,21 +105,23 @@ const getSnakesWinnedTrophies = async (currentTime, n) => {
 }
 
 const sentRewardForSnake = async (snakeId, paymentAmount) => {
+
+  let snakeOwner = await snakeNft.methods.ownerOf(snakeId).call()
+
   let object = {
     snakeId,
-    paymentTime: 0,
+    user: snakeOwner,
     paymentAmount,
     timestamp: new Date(),
     chainId,
-    txHash: null,
-    error: null
+    transactionHash: "",
+    error: ""
   }
 
   let paymentAmountConverted = "0x" + (paymentAmount * 10 ** 18).toString(16);
   
-  console.log("-_--------------------------------------------------", owner)
   try {
-    await contract.methods.updateGameBalance(snakeId, paymentAmountConverted, 5).send({
+    await nftManager.methods.updateGameBalance(snakeId, paymentAmountConverted, 5).send({
       from: owner.address,
       gas: 500000,
       gasPrice: 15000000000
@@ -141,9 +144,6 @@ export const sendTrophyReward = async () => {
   let promises = profit.map((s) => {
     return sentRewardForSnake(s.snake, s.profitAmount)
   })
-
-  console.log(promises)
-
   // await Promise.all(promises)
 }
 
