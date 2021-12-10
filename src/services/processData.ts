@@ -36,6 +36,7 @@ const trophyRewardPercent = 0.1;
 const unicornRewardPercent = 0.02;
 let nonExistingSnakes = [];
 let trophyProfit = [];
+let totalProfit = 0;
 
 const getSNKRate = async (amount) => {
   try {
@@ -73,10 +74,24 @@ const getContractData = (methodId: Number) => {
 const setTrophyReward = async (currentTimestamp) => {
   for (let i = paymentPeriodDays; i > 0; i--) {
     let totalProfitForPeriod = await getTotalProfitForDay(currentTimestamp, i)
-    console.log(`day ${i} total profit: ${totalProfitForPeriod}`)
+    console.log(`day ${i} total profit for day: `)
+    console.log(totalProfitForPeriod)
     let snakesWinnedTrophies = await getSnakesWinnedTrophies(currentTimestamp, i);
-    console.log(`day ${i} winned snakes: ${snakesWinnedTrophies}`)
-    let amountPerSnake = (totalProfitForPeriod * trophyRewardPercent / snakesWinnedTrophies.length);
+    console.log(`day ${i} winned snakes: `)
+    console.log(snakesWinnedTrophies)
+    let amountPerSnake = 0;
+
+    if(snakesWinnedTrophies.length == 0) {
+      totalProfit += parseFloat(totalProfitForPeriod)
+      console.log("total profit for day: ", totalProfitForPeriod)
+      console.log("total profit: ", totalProfit);
+      amountPerSnake = (totalProfitForPeriod * trophyRewardPercent / snakesWinnedTrophies.length);
+    } else {
+      totalProfit += parseFloat(totalProfitForPeriod)
+      console.log("total profit: ", totalProfit);
+      amountPerSnake = (totalProfit * trophyRewardPercent / snakesWinnedTrophies.length);
+    }
+     
     let objects = snakesWinnedTrophies.map((e) => { return { snake: e.snakeId, profitAmount: amountPerSnake } });
     console.log(objects);
 
@@ -88,7 +103,8 @@ const setTrophyReward = async (currentTimestamp) => {
         trophyProfit.push(e)
       }
     });
-    console.log(`day ${i} distributed profit: ${trophyProfit}`)
+    console.log(`day ${i} distributed profit: `)
+    console.log(trophyProfit)
   }
 }
 
@@ -105,11 +121,17 @@ const getTotalProfitForDay = async (currentTime, n) => {
         [Op.between]: [new Date(periodStartTimestamp), new Date(updatedPeriodTimestamp)]
       },
       chainId
-    }
+    },
+    order: [
+      ['id', 'ASC']
+    ]
   })
 
   if(data.length > 2) {
-    return data[0].totalScore * data[1].preyPrice
+    console.log("totalScore ", data[1].totalScore)
+    console.log("totalScore ", data[0].preyPrice)
+
+    return data[1].totalScore * data[0].preyPrice
   }
   else {
     return 0;
@@ -135,12 +157,9 @@ const getSnakesWinnedTrophies = async (currentTime, n) => {
 }
 
 const sentRewardForSnake = async (snakeId, paymentAmount) => {
-
-  let snakeOwner = await snakeNft.methods.ownerOf(snakeId).call()
-
   let object = {
     snakeId,
-    user: snakeOwner,
+    user: "",
     paymentAmount,
     timestamp: Date.now(),
     chainId,
@@ -148,9 +167,11 @@ const sentRewardForSnake = async (snakeId, paymentAmount) => {
     error: ""
   }
 
-  let paymentAmountConverted = "0x" + (paymentAmount * precision).toString(16);
-  
   try {
+    object.user = await snakeNft.methods.ownerOf(snakeId).call()  
+
+    let paymentAmountConverted = "0x" + (paymentAmount * precision).toString(16);
+  
     let result = await nftManager.methods.updateGameBalance(snakeId, paymentAmountConverted, 5).send({
       from: owner.address,
       gas,
@@ -267,24 +288,36 @@ const getEarnedDifference = async (user, totalEarned) => {
   } 
 }
 
+const getSnakeGameBalance = async (snakeId) => {
+  return await nftManager.methods.getSnakeStats(snakeId).call()
+}
+
 export const sendTrophyReward = async () => {
   let zeroTime = (parseInt(Date.now() / dayInMs) * dayInMs)
   await setTrophyReward(zeroTime)
 
-  trophyProfit.forEach(async (s) => {
-    await sentRewardForSnake(s.snake, s.profitAmount)
+  console.log(trophyProfit)
 
-    //replacement transaction underpriced
-  })
+  for (let p of trophyProfit) {
+    let result = await getSnakeGameBalance(p.snake)
+    console.log(result.GameBalance / precision)
+    await sentRewardForSnake(p.snake, p.profitAmount)
+    
+    result = await getSnakeGameBalance(p.snake)
+    console.log(result.GameBalance / precision)
+  }
 
   trophyProfit = []
 }
 
 export const sendUnicornReward = async () => {
-  let owners = await getUnicornOwners()
-  let totalEarned = await getTotalEarnedAmount();
+  let latestBlock = await web3.eth.getBlockNumber()
+  let owners = await getUnicornOwners(latestBlock)
+  console.log(owners)
+  let totalEarned = await getTotalEarnedAmount(latestBlock);
+  console.log(totalEarned)
 
-  owners.forEach(async (u) => {
+  for(let u of owners) {
     let earnedDifference = await getEarnedDifference(u, totalEarned);
 
     if(earnedDifference == 0) {
@@ -298,7 +331,7 @@ export const sendUnicornReward = async () => {
     console.log(owners);  
     
     await sendRewardToUnicornOwner(u, rewardConverted * precision, totalEarned);
-  });
+  };
 }
 
 export const writeContracts = async (methodId: Number) => {

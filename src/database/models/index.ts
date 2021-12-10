@@ -106,8 +106,8 @@ Object.keys(db).forEach((key) => {
 sequelize.sync().then(() => {
   fillSystemTables()
   Cron(writeContractsTask, "*/2 * * * *")
-  // Cron(payTrophyRewardTask, "0 0 0 ? * 2/7 *")
-  // Cron(payUnicornRewardTask, "0 0 0 ? * 2/7 *")
+  // Cron(payTrophyRewardTask, "0 12 * * 7")
+  // Cron(payUnicornRewardTask, "0 12 * * 7")
 })
 
 db.sequelize = sequelize
