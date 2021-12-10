@@ -5,10 +5,12 @@ export const contracts = {
   SNAKE_NFT: {
     title: 'SNAKE_NFT',
     address: {
+      56: '0x60eeA3b56dCb94b2FF00167e53C4714DbBeC7952',
       97: '0x60eeA3b56dCb94b2FF00167e53C4714DbBeC7952'
     },
     abi: {
-      97: abiSnakeNFT
+      97: abiSnakeNFT,
+      56: abiSnakeNFT
     }
   },
   SNAKE_EGG_NFT: {
