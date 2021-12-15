@@ -53,7 +53,8 @@ const handleMysteryBoxArtifactEvent = async (event) => {
         id: mysteryBoxId,
         transactionHash: result.transactionHash,
         chainId: event.chainId,
-        timestamp: event.timestamp,
+        timestamp: new Date().getTime(),
+        user: event.user,
         blockNumber: event.blockNumber
       }
       await db.MysteryBoxArtifact.create(newMysteryBoxArtifact)
@@ -107,7 +108,8 @@ const handleBombArtifactEvent = async (event) => {
     id: bombId,
     applyingTime,
     chainId: event.chainId,
-    timestamp: event.timestamp,
+    timestamp: new Date().getTime(),
+    user: event.user,
     stakeAmount: StakeAmount,
     blockNumber: event.blockNumber
   }
