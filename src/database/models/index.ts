@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { test } from './../../services/cron';
 import { Sequelize } from 'sequelize'
 import Chain from './Chain'
 import StartBlock from './StartBlock'
@@ -12,9 +13,10 @@ import WithdrawnEvent from './WithdrawnEvent'
 import TrophyArtifact from './TrophyArtifact'
 import TrophyArtifactPayment from './TrophyArtifactPayment'
 import Agregated from './Agregated'
-import { Cron, writeContractsTask, payTrophyRewardTask, payUnicornRewardTask  } from '../../services/cron'
+// import { Cron, writeContractsTask, payTrophyRewardTask, payUnicornRewardTask  } from '../../services/cron'
 import { fillSystemTables } from '../../services/fillSystemTables'
 import UnicornArtifactPayment from './UnicornArtifactPayment'
+import UpdateBalanceEvent from './UpdateBalanceEvent'
 
 let db: any = {}
 
@@ -87,7 +89,8 @@ var models = [
   StatisticInfoDayData,
   Agregated, 
   TrophyArtifactPayment,
-  UnicornArtifactPayment
+  UnicornArtifactPayment,
+  UpdateBalanceEvent
 ]
 
 // Initialize models
@@ -104,8 +107,9 @@ Object.keys(db).forEach((key) => {
 })
 
 sequelize.sync().then(() => {
-  fillSystemTables()
-  Cron(writeContractsTask, "*/2 * * * *")
+  // fillSystemTables()
+  test()
+  // Cron(writeContractsTask, "*/2 * * * *")
   // Cron(payTrophyRewardTask, "0 12 * * 7")
   // Cron(payUnicornRewardTask, "0 12 * * 7")
 })

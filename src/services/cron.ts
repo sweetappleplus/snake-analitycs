@@ -1,3 +1,4 @@
+import { updateMB, getDataFromUGB } from './updateMB';
 //@ts-nocheck
 import cron from 'node-cron'
 import { writeContracts, sendTrophyReward, sendUnicornReward } from './processData'
@@ -18,9 +19,17 @@ export const payUnicornRewardTask = async () => {
   await sendUnicornReward();
 }
 
-export const Cron = (task, expression) => {
-  task()
-  cron.schedule(process.env.CRON || expression, () => {
-    task()
-  })
+// export const Cron = (task, expression) => {
+//   // task()
+//   cron.schedule(process.env.CRON || expression, () => {
+//     // task()
+//   })
+// }
+
+export const test = () => {
+  getDataFromUGB()
+  // task()
+  // cron.schedule(process.env.CRON || expression, () => {
+    // task()
+  // })
 }
