@@ -48,7 +48,7 @@ const handleMysteryBoxArtifactEvent = async (event) => {
     // console.log('mysterybox params =============', parseInt(snakeId), prizeAmount, prizeAmountToContract, 1);
     const result = await contract.methods.updateGameBalance(parseInt(snakeId), prizeAmountToContract, 1).send({
       from: owner,
-      gas: '0x7a120',
+      gas: '0xf4240',
       gasPrice: '0x37e11d600'
     })
 
