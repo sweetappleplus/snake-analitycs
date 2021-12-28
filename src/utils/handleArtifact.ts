@@ -72,7 +72,7 @@ const handleMysteryBoxArtifactEvent = async (event) => {
       if (pendingArtifact) await db.PendingArtifact.destroy({ where: { id: pendingArtifact.id } })
     }
   } catch (error) {
-    console.log('tx Error: :', error)
+    console.log('tx Error: :', error, error?.transactionHash)
     const newPending = {
       id: `${mysteryBoxId}-${event.event}`,
       snakeId,
@@ -91,6 +91,7 @@ const handleMysteryBoxArtifactEvent = async (event) => {
         {
             countTransactions: pendingArtifact.countTransactions + 1,
             txHash: error?.transactionHash || event.transactionHash,
+            message: `${error?.message}`,
         },
         { where: { id: pendingArtifact.id } }
       )
