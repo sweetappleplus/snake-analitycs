@@ -49,7 +49,7 @@ const handleMysteryBoxArtifactEvent = async (event) => {
     const result = await contract.methods.updateGameBalance(parseInt(snakeId), prizeAmountToContract, 1).send({
       from: owner,
       gas: 500000,
-      gasPrice: 12000000000
+      gasPrice: 15000000000
     })
 
     if (result) {
