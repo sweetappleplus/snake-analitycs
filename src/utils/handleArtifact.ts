@@ -34,7 +34,14 @@ const handleMysteryBoxArtifactEvent = async (event) => {
   const mysteryBoxArtifact = await db.MysteryBoxArtifact.findByPk(mysteryBoxId)
   const pendingArtifact = await db.PendingArtifact.findByPk(`${mysteryBoxId}-${event.event}`)
 
-  if (mysteryBoxArtifact) return
+  if (mysteryBoxArtifact) {
+    await db.ArtifactEvent.update(
+      { isHandled: true },
+      { where: { id: `${event.transactionHash}-${event.blockNumber}` } }
+    )
+    if (pendingArtifact) await db.PendingArtifact.destroy({ where: { id: pendingArtifact.id } })
+    return console.log('MysteryBox already applied, txHash:', mysteryBoxArtifact.transactionHash)
+  }
   try {
     // prizeAmount = (prizeAmount * (10 ** 18)).toString()
     let prizeAmountToContract = '0x' + (prizeAmount * 10 ** 18).toString(16)
@@ -99,7 +106,14 @@ const handleBombArtifactEvent = async (event) => {
   const bombArtifact = await db.BombArtifact.findByPk(bombId)
   const pendingArtifact = await db.PendingArtifact.findByPk(`${bombId}-${event.event}`)
 
-  if (bombArtifact) return
+  if (bombArtifact) {
+    await db.ArtifactEvent.update(
+      { isHandled: true },
+      { where: { id: `${event.transactionHash}-${event.blockNumber}` } }
+    )
+    if (pendingArtifact) await db.PendingArtifact.destroy({ where: { id: pendingArtifact.id } })
+    return console.log('Bomb already applied, txHash:', bombArtifact.transactionHash)
+  }
   const snakeStats = await contract.methods.getSnakeStats(snakeId).call()
   const { StakeAmount } = snakeStats
 
