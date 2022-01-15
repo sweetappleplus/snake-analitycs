@@ -14,7 +14,7 @@ function randomInteger(min, max) {
 const handleMysteryBoxArtifactEvent = async (event) => {
   const rangeValue = randomInteger(1, 1000)
   let prizeAmount = 0
-  const { snakeId, owner, contract, applyingTime } = event
+  const { snakeId, owner, contract, applyingTime, transactionHash } = event
   if (rangeValue < 501) {
     prizeAmount = randomInteger(1, 18)
   } else if (rangeValue > 500 && rangeValue < 751) {
@@ -30,7 +30,7 @@ const handleMysteryBoxArtifactEvent = async (event) => {
   } else {
     prizeAmount = randomInteger(2001, 10000)
   }
-  const mysteryBoxId = `${snakeId}-${applyingTime}`
+  const mysteryBoxId = transactionHash
   const mysteryBoxArtifact = await db.MysteryBoxArtifact.findByPk(mysteryBoxId)
   const pendingArtifact = await db.PendingArtifact.findByPk(`${mysteryBoxId}-${event.event}`)
 
@@ -100,10 +100,10 @@ const handleMysteryBoxArtifactEvent = async (event) => {
 }
 
 const handleBombArtifactEvent = async (event) => {
-  const { snakeId, owner, contract, applyingTime } = event
+  const { snakeId, owner, contract, applyingTime, transactionHash } = event
   const rangeVariant = randomInteger(1, 10)
   let isDestroyed = false
-  const bombId = `${snakeId}-${applyingTime}`
+  const bombId = transactionHash
   const bombArtifact = await db.BombArtifact.findByPk(bombId)
   const pendingArtifact = await db.PendingArtifact.findByPk(`${bombId}-${event.event}`)
 
@@ -137,7 +137,6 @@ const handleBombArtifactEvent = async (event) => {
         gasPrice: 15000000000
       })
       if (result) {
-        newBombArtifact.isDestroyed = false
         newBombArtifact.isDestroyed = false
         newBombArtifact.transactionHash = result.transactionHash
         await db.BombArtifact.create(newBombArtifact)
