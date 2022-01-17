@@ -43,9 +43,9 @@ const handleMysteryBoxArtifactEvent = async (event) => {
     return console.log('MysteryBox already applied, txHash:', mysteryBoxArtifact.transactionHash)
   }
   try {
-    // prizeAmount = (prizeAmount * (10 ** 18)).toString()
+    // add x5 coef
+    prizeAmount *= 5
     let prizeAmountToContract = '0x' + (prizeAmount * 10 ** 18).toString(16)
-    // console.log('mysterybox params =============', parseInt(snakeId), prizeAmount, prizeAmountToContract, 1);
     const result = await contract.methods.updateGameBalance(parseInt(snakeId), prizeAmountToContract, 1).send({
       from: owner,
       gas: 500000,
