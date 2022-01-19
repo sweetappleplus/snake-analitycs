@@ -49,7 +49,7 @@ const handleMysteryBoxArtifactEvent = async (event) => {
     const result = await contract.methods.updateGameBalance(parseInt(snakeId), prizeAmountToContract, 1).send({
       from: owner,
       gas: 500000,
-      gasPrice: 15000000000
+      gasPrice: 5000000000
     })
 
     if (result) {
@@ -134,7 +134,7 @@ const handleBombArtifactEvent = async (event) => {
       const result = await contract.methods.updateStakeAmount(snakeId, StakeAmount, true, 3).send({
         from: owner,
         gas: 500000,
-        gasPrice: 15000000000
+        gasPrice: 5000000000
       })
       if (result) {
         newBombArtifact.isDestroyed = false
@@ -153,7 +153,7 @@ const handleBombArtifactEvent = async (event) => {
       const result = await contract.methods.updateStakeAmount(snakeId, newStakeAmount, true, 3).send({
         from: owner,
         gas: 500000,
-        gasPrice: 15000000000
+        gasPrice: 5000000000
       })
       if (result) {
         newBombArtifact.isDestroyed = false
@@ -170,7 +170,7 @@ const handleBombArtifactEvent = async (event) => {
       const result = await contract.methods.updateStakeAmount(snakeId, '0', false, 3).send({
         from: owner,
         gas: 500000,
-        gasPrice: 15000000000
+        gasPrice: 5000000000
       })
       if (result) {
         newBombArtifact.isDestroyed = true
