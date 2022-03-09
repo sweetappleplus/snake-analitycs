@@ -322,3 +322,55 @@ export const formattedInitialAcquisition = (res) => {
   })
   return formattedObject
 }
+
+
+const artifactName = (artifactId) => {
+  switch (artifactId) {
+    case "11":
+      return "Pixel Freeze"
+    case "12":
+      return "Bombardo"
+    case "13":
+      return "Scale Armor"
+    case "14":
+      return "Speed Buff"
+    case "15":
+      return "Speed Noober"
+    case "16":
+      return "Burger"
+    case "17":
+      return "Five Games"
+    case "18":
+      return "Ten Games"
+    case "19":
+      return "Spasm"
+    case "20":
+      return "Mana"
+    case "21":
+      return "Digger"
+    case "22":
+      return "Joker"
+    case "23":
+      return "Sniper"
+    case "24":
+      return "Killer"
+  }
+}
+
+export const formattedGameArtifactData = (res) => {
+  let formattedObject = res.map((e) => {
+    return {
+      id: `${e.transactionHash}-${e.blockNumber}`,
+      blockNumber: e.blockNumber,
+      transactionHash: e.transactionHash,
+      snakeId: e.returnValues.snakeId,
+      artifactId: e.event === "ApplyDiggerArtifact" ? 21 : e.returnValues.artifactId,
+      name: e.event === "ApplyDiggerArtifact" ? "Digger" : artifactName(e.returnValues.artifactId),
+      amount: e.event === "ApplyDiggerArtifact" ? e.returnValues.amount / 10 ** 18 : 0,
+      applyingTime: e.returnValues.timestamp * 1000,
+      chainId: e.chainId,
+      event: e.event,
+    }
+  })
+  return formattedObject
+}
