@@ -24,8 +24,8 @@ export default (sequelize: Model) => {
       event: { type: DataType.STRING, field: 'event' }
     },
     {
-      tableName: 'gameArtifact',
-      timestamps: false
+      tableName: 'gameArtifact'
+      // timestamps: false
     }
   )
   return GameArtifact
