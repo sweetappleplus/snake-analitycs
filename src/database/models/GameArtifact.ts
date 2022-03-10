@@ -13,13 +13,13 @@ export default (sequelize: Model) => {
         allowNull: false,
         field: 'id'
       },
-      blockNumber: { type: DataType.INTEGER, field: 'blockNumber' },
-      transactionHash: { type: DataType.STRING, field: 'transactionHash' },
-      snakeId: { type: DataType.INTEGER, field: 'snakeId' },
-      artifactId: { type: DataType.INTEGER, field: 'artifactId' },
+      block_number: { type: DataType.INTEGER, field: 'block_number' },
+      transaction_hash: { type: DataType.STRING, field: 'transaction_hash' },
+      snake_id: { type: DataType.STRING, field: 'snake_id' },
+      artifact_id: { type: DataType.INTEGER, field: 'artifact_id' },
       name: { type: DataType.STRING, field: 'name' },
       amount: { type: DataType.FLOAT, defaultValue: 0, field: 'amount' },
-      applyingTime: { type: DataType.DATE, field: 'applyingTime' },
+      applying_time: { type: DataType.DATE, field: 'applying_time' },
       chainId: { type: DataType.INTEGER, field: 'chainId' },
       event: { type: DataType.STRING, field: 'event' }
     },
