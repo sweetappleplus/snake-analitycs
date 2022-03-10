@@ -1,20 +1,22 @@
 // @ts-ignore
-import { abiP2P, abiSnakeNFT, abiNFTManager, abiSnakeEggNFT, abiStackingPool, abiSnakeEggsShop } from './abis'
+import { abiP2P, abiSnakeNFT, abiNFTManager, abiSnakeEggNFT, abiStackingPool, abiSnakeEggsShop, abiBEP20 } from './abis'
 // import abiSnakeNFT from './abis/snakesNFTABI.json'
 export const contracts = {
   SNAKE_NFT: {
     title: 'SNAKE_NFT',
     address: {
-      97: '0xc07CDA9D15cE84457C8b5E9435C17143aef42aaA'
+      56: '0x60eeA3b56dCb94b2FF00167e53C4714DbBeC7952',
+      97: '0x60eeA3b56dCb94b2FF00167e53C4714DbBeC7952'
     },
     abi: {
-      97: abiSnakeNFT
+      97: abiSnakeNFT,
+      56: abiSnakeNFT
     }
   },
   SNAKE_EGG_NFT: {
     title: 'SNAKE_EGG_NFT',
     address: {
-      97: '0x2fca1446a5d3E2cac11163B39b76E5A9823740C5'
+      97: '0xac531FC69C64f7fd8E5BeA674FF8c2fd38c3734f'
     },
     abi: {
       97: abiSnakeEggNFT
@@ -58,6 +60,17 @@ export const contracts = {
     },
     abi: {
       97: abiP2P
+    }
+  },
+  BUSD: {
+    title: 'BUSD',
+    address: {
+      56: '0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56',
+      97: '0xa8DB53d0c2960f7Fcc9D7464092aBf741aE8B71d'
+    },
+    abi: {
+      56: abiBEP20,
+      97: abiBEP20
     }
   }
 }

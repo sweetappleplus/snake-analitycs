@@ -24,3 +24,24 @@ export const ContractsManager = [
     startBlock: isProd ? 13081958 : 14574706
   }
 ]
+
+export const GameArtifacts = [
+  {
+    BSC_NETWORK,
+    chainId: isProd ? 56 : 97,
+    method: 3,
+    NFT_MANAGER_CONTRACT,
+    contractTitle: `Game_Artifacts_${isProd ? 'MAIN' : 'TEST'}`,
+    event: 'ApplyGameArtifact',
+    startBlock: isProd ? 15913900 : 17413930
+  },
+  {
+    BSC_NETWORK,
+    chainId: isProd ? 56 : 97,
+    method: 3,
+    NFT_MANAGER_CONTRACT,
+    contractTitle: `Digger_Artifact_${isProd ? 'MAIN' : 'TEST'}`,
+    event: 'ApplyDiggerArtifact',
+    startBlock: isProd ? 15913900 : 17413930
+  }
+]

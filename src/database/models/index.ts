@@ -9,8 +9,13 @@ import BombArtifact from './BombArtifact'
 import StatisticInfo from './StatisticInfo'
 import StatisticInfoDayData from './StatisticInfoDayData'
 import WithdrawnEvent from './WithdrawnEvent'
-import { Cron, run } from '../../services/cron'
+import TrophyArtifact from './TrophyArtifact'
+import TrophyArtifactPayment from './TrophyArtifactPayment'
+import Agregated from './Agregated'
+import GameArtifact from './GameArtifact'
+import { Cron, writeContractsTask, payTrophyRewardTask, payUnicornRewardTask } from '../../services/cron'
 import { fillSystemTables } from '../../services/fillSystemTables'
+import UnicornArtifactPayment from './UnicornArtifactPayment'
 
 let db: any = {}
 
@@ -43,29 +48,6 @@ const sequelize = new Sequelize(
   }
 )
 
-// const sequelize = new Sequelize(
-//   process.env.POSTGRES_DB || 'snakeAnalitycs',
-//   process.env.POSTGRES_USER || 'goodt1me',
-//   process.env.POSTGRES_PASSWORD || 'PostgreSQL',
-//   {
-//     host: process.env.POSTGRES_HOST || 'localhost',
-//     port: 5432,
-//     dialect: 'postgres',
-//     query: {
-//       raw: true
-//     },
-//     define: {
-//       freezeTableName: true
-//     },
-//     pool: {
-//       max: 20,
-//       min: 0,
-//       acquire: 180000,
-//       idle: 10000
-//     }
-//   }
-// )
-
 Sequelize.postgres.DECIMAL.parse = function (value) {
   return parseFloat(value)
 }
@@ -76,10 +58,15 @@ var models = [
   ArtifactEvent,
   MysteryBoxArtifact,
   BombArtifact,
+  TrophyArtifact,
   PendingArtifact,
   StatisticInfo,
   WithdrawnEvent,
-  StatisticInfoDayData
+  StatisticInfoDayData,
+  Agregated,
+  TrophyArtifactPayment,
+  UnicornArtifactPayment,
+  GameArtifact
 ]
 
 // Initialize models
@@ -97,7 +84,9 @@ Object.keys(db).forEach((key) => {
 
 sequelize.sync().then(() => {
   fillSystemTables()
-  Cron()
+  Cron(writeContractsTask, '*/2 * * * *')
+  // Cron(payTrophyRewardTask, "0 12 * * 7")
+  // Cron(payUnicornRewardTask, "0 12 * * 7")
 })
 
 db.sequelize = sequelize

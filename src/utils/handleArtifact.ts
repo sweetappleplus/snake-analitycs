@@ -14,7 +14,7 @@ function randomInteger(min, max) {
 const handleMysteryBoxArtifactEvent = async (event) => {
   const rangeValue = randomInteger(1, 1000)
   let prizeAmount = 0
-  const { snakeId, owner, contract, applyingTime } = event
+  const { snakeId, owner, contract, applyingTime, transactionHash } = event
   if (rangeValue < 501) {
     prizeAmount = randomInteger(1, 18)
   } else if (rangeValue > 500 && rangeValue < 751) {
@@ -30,19 +30,26 @@ const handleMysteryBoxArtifactEvent = async (event) => {
   } else {
     prizeAmount = randomInteger(2001, 10000)
   }
-  const mysteryBoxId = `${snakeId}-${applyingTime}`
+  const mysteryBoxId = transactionHash
   const mysteryBoxArtifact = await db.MysteryBoxArtifact.findByPk(mysteryBoxId)
   const pendingArtifact = await db.PendingArtifact.findByPk(`${mysteryBoxId}-${event.event}`)
 
-  if (mysteryBoxArtifact) return
+  if (mysteryBoxArtifact) {
+    await db.ArtifactEvent.update(
+      { isHandled: true },
+      { where: { id: `${event.transactionHash}-${event.blockNumber}` } }
+    )
+    if (pendingArtifact) await db.PendingArtifact.destroy({ where: { id: pendingArtifact.id } })
+    return console.log('MysteryBox already applied, txHash:', mysteryBoxArtifact.transactionHash)
+  }
   try {
-    // prizeAmount = (prizeAmount * (10 ** 18)).toString()
+    // add x5 coef
+    prizeAmount *= 5
     let prizeAmountToContract = '0x' + (prizeAmount * 10 ** 18).toString(16)
-    // console.log('mysterybox params =============', parseInt(snakeId), prizeAmount, prizeAmountToContract, 1);
     const result = await contract.methods.updateGameBalance(parseInt(snakeId), prizeAmountToContract, 1).send({
       from: owner,
       gas: 500000,
-      gasPrice: 15000000000
+      gasPrice: 5000000000
     })
 
     if (result) {
@@ -53,7 +60,8 @@ const handleMysteryBoxArtifactEvent = async (event) => {
         id: mysteryBoxId,
         transactionHash: result.transactionHash,
         chainId: event.chainId,
-        timestamp: event.timestamp,
+        timestamp: new Date().getTime(),
+        user: event.user,
         blockNumber: event.blockNumber
       }
       await db.MysteryBoxArtifact.create(newMysteryBoxArtifact)
@@ -64,7 +72,7 @@ const handleMysteryBoxArtifactEvent = async (event) => {
       if (pendingArtifact) await db.PendingArtifact.destroy({ where: { id: pendingArtifact.id } })
     }
   } catch (error) {
-    console.log('tx Error: :', error)
+    console.log('tx Error: :', error, error?.transactionHash)
     const newPending = {
       id: `${mysteryBoxId}-${event.event}`,
       snakeId,
@@ -83,6 +91,7 @@ const handleMysteryBoxArtifactEvent = async (event) => {
         {
             countTransactions: pendingArtifact.countTransactions + 1,
             txHash: error?.transactionHash || event.transactionHash,
+            message: `${error?.message}`,
         },
         { where: { id: pendingArtifact.id } }
       )
@@ -91,14 +100,21 @@ const handleMysteryBoxArtifactEvent = async (event) => {
 }
 
 const handleBombArtifactEvent = async (event) => {
-  const { snakeId, owner, contract, applyingTime } = event
+  const { snakeId, owner, contract, applyingTime, transactionHash } = event
   const rangeVariant = randomInteger(1, 10)
   let isDestroyed = false
-  const bombId = `${snakeId}-${applyingTime}`
+  const bombId = transactionHash
   const bombArtifact = await db.BombArtifact.findByPk(bombId)
   const pendingArtifact = await db.PendingArtifact.findByPk(`${bombId}-${event.event}`)
 
-  if (bombArtifact) return
+  if (bombArtifact) {
+    await db.ArtifactEvent.update(
+      { isHandled: true },
+      { where: { id: `${event.transactionHash}-${event.blockNumber}` } }
+    )
+    if (pendingArtifact) await db.PendingArtifact.destroy({ where: { id: pendingArtifact.id } })
+    return console.log('Bomb already applied, txHash:', bombArtifact.transactionHash)
+  }
   const snakeStats = await contract.methods.getSnakeStats(snakeId).call()
   const { StakeAmount } = snakeStats
 
@@ -107,7 +123,8 @@ const handleBombArtifactEvent = async (event) => {
     id: bombId,
     applyingTime,
     chainId: event.chainId,
-    timestamp: event.timestamp,
+    timestamp: new Date().getTime(),
+    user: event.user,
     stakeAmount: StakeAmount,
     blockNumber: event.blockNumber
   }
@@ -117,10 +134,9 @@ const handleBombArtifactEvent = async (event) => {
       const result = await contract.methods.updateStakeAmount(snakeId, StakeAmount, true, 3).send({
         from: owner,
         gas: 500000,
-        gasPrice: 15000000000
+        gasPrice: 5000000000
       })
       if (result) {
-        newBombArtifact.isDestroyed = false
         newBombArtifact.isDestroyed = false
         newBombArtifact.transactionHash = result.transactionHash
         await db.BombArtifact.create(newBombArtifact)
@@ -137,7 +153,7 @@ const handleBombArtifactEvent = async (event) => {
       const result = await contract.methods.updateStakeAmount(snakeId, newStakeAmount, true, 3).send({
         from: owner,
         gas: 500000,
-        gasPrice: 15000000000
+        gasPrice: 5000000000
       })
       if (result) {
         newBombArtifact.isDestroyed = false
@@ -154,7 +170,7 @@ const handleBombArtifactEvent = async (event) => {
       const result = await contract.methods.updateStakeAmount(snakeId, '0', false, 3).send({
         from: owner,
         gas: 500000,
-        gasPrice: 15000000000
+        gasPrice: 5000000000
       })
       if (result) {
         newBombArtifact.isDestroyed = true
@@ -194,10 +210,34 @@ const handleBombArtifactEvent = async (event) => {
     }
   }
 }
+
+const handleTrophyArtifactEvent = async (event) => {
+    const { snakeId, owner, contract, applyingTime, transactionHash, user } = event;
+    const rangeVariant = randomInteger(1, 3)
+    let isWinning = rangeVariant == 3 ? true : false;
+    const id = `${snakeId}-${applyingTime}`
+
+    const newTrophyArtifact = {
+        snakeId,
+        id,
+        transactionHash,
+        user,
+        applyingTime,
+        applyingDate: new Date(parseInt(event.timestamp)),
+        chainId: event.chainId,
+        isWinning,
+        timestamp: event.timestamp,
+        blockNumber: event.blockNumber,
+    }
+
+    await db.TrophyArtifact.create(newTrophyArtifact, { ignoreDuplicates: true })
+}
+
 const getHandler = (eventName) => {
   const handlers = {
     ApplyMysteryBoxArtifact: handleMysteryBoxArtifactEvent,
-    ApplyBombArtifact: handleBombArtifactEvent
+    ApplyBombArtifact: handleBombArtifactEvent,
+    ApplyTrophyArtifact: handleTrophyArtifactEvent
   }
 
   return handlers[eventName]
