@@ -2,7 +2,7 @@
 import cron from 'node-cron'
 import { writeContracts, sendTrophyReward, sendUnicornReward } from './processData'
 
-const contractMethodIds = [1, 2] // order contract methods
+const contractMethodIds = [1, 2, 3] // order contract methods
 
 export const writeContractsTask = async () => {
   for (const methodId of contractMethodIds) {
@@ -11,11 +11,11 @@ export const writeContractsTask = async () => {
 }
 
 export const payTrophyRewardTask = async () => {
-  await sendTrophyReward();
+  await sendTrophyReward()
 }
 
 export const payUnicornRewardTask = async () => {
-  await sendUnicornReward();
+  await sendUnicornReward()
 }
 
 export const Cron = (task, expression) => {

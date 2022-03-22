@@ -1,6 +1,6 @@
 //@ts-nocheck
 import db from '../database/models'
-import { formattedArtifactData, formatedWithdrawnData } from '../utils/formatedData'
+import { formattedArtifactData, formatedWithdrawnData, formattedGameArtifactData } from '../utils/formatedData'
 import { isArtifactEvents } from '../constants/artifacts'
 import { artifactHandler } from '../utils/handleArtifact'
 
@@ -45,7 +45,8 @@ async function artifactEventProcesses(rawData: any) {
 function formattedData(methodId: number) {
   const formattedDataByMethod = {
     1: artifactEventProcesses,
-    2: formatedWithdrawnData
+    2: formatedWithdrawnData,
+    3: formattedGameArtifactData
   }
   return formattedDataByMethod[methodId]
 }
@@ -53,7 +54,8 @@ function formattedData(methodId: number) {
 function getModelName(methodId: number): string {
   const modelsNames = {
     1: 'ArtifactEvent',
-    2: 'WithdrawnEvent'
+    2: 'WithdrawnEvent',
+    3: 'GameArtifact'
   }
 
   return modelsNames[methodId]
